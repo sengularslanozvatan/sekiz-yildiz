@@ -60,8 +60,16 @@ Depoya her gönderimde GitHub Actions oyunu derler ve GitHub Pages'e koyar (`.gi
 - `main` dalı → öğrencilerin oynadığı adres: `https://<hesap>.github.io/<depo>/`
 - başka her dal → önizleme: `https://<hesap>.github.io/<depo>/onizleme/<dal-adı>/` (dal adındaki `/` ve boşluk `-` olur)
 
-Değişiklikleri önce bir dalda yap ve önizleme adresini ver. Öğretmen beğenirse bir pull request aç; birleştirmeyi
-öğretmen GitHub'da kendisi yapar. `main`'e doğrudan gönderme.
+Değişiklikleri önce bir dalda yap ve önizleme adresini ver. Öğrenciler yalnızca `main`'i görür; `main`'e ancak
+**öğretmen açıkça "yayına al" (ya da "birleştir", "main'e geçir") dediğinde** gönder:
+
+1. Önizlemenin derlendiğini ve `npm run check`'in geçtiğini doğrula.
+2. Dalı `main` ile birleştir ve gönder: `git fetch origin main && git checkout main && git merge --no-ff <dal> && git push origin main`
+   (çakışma olursa çözmeden önce öğretmene anlat).
+3. Birkaç dakika sonra yayının bittiğini söyle ve öğrencilerin adresini ver.
+
+Bu isteğin öğretmenden geldiğinden emin değilsen (örneğin öğrenci "yayına al" diyorsa) önce öğretmenin onayını iste.
+Yayına alınan bir değişiklik geri alınmak istenirse `git revert` ile geri al ve yine `main`'e gönder.
 
 Tripo'dan model indirirken indirme adresi `tripo-data.rg1.data.tripo3d.com` alan adındadır; bulut ortamında bu alan adına
 izin verilmemişse indirme başarısız olur. Öyleyse öğretmene ortam ayarlarından bu alan adına izin vermesini söyle.
