@@ -21,7 +21,7 @@ const LETTERS = [
 export class Sifa extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(1.28, 0.86, 1.95), 0];       // yazı masasında
-    if (i === 1) return [V(-2.15, 0.78, -2.85), 90];          // levhanın önündeki sırada
+    if (i === 1) return [V(-2.15, 0.63, -2.85), 90];          // levhanın önündeki sırada
     return [this.cp(1.12, 0.2, 2.62), 40];                    // yerde, masanın yanında
   }
 

@@ -18,7 +18,7 @@ const ASTRO = V(-1.45, 1.33, -3.0);                         // halkaların merke
 export class Meryem extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(1.25, 0.93, 2.62), 10];
-    if (i === 1) return [this.cp(0.78, 0.52, 1.92), 0];
+    if (i === 1) return [this.cp(0.78, 0.72, 1.86), 0];   // küpün kapağının üstünde
     return [this.cp(2.25, 0.93, 2.6), -20];
   }
 

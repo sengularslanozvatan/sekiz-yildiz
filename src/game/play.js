@@ -138,7 +138,8 @@ export class Play {
       }
     } else {
       this.titleEl.textContent = this.world.text('court');
-      this.subEl.textContent = run.seals.length >= 8 ? 'Mühürleri şadırvanın çevresindeki yıldıza bas.' : this.world.text('court_sub');
+      const unplaced = run.seals.filter((id) => !this.world.slots.some((sl) => sl.seal === id)).length;
+      this.subEl.textContent = unplaced ? 'Mühürlerini şadırvanın çevresindeki yıldıza bas.' : this.world.text('court_sub');
     }
   }
 
@@ -470,9 +471,14 @@ export class Play {
 
   _slot(t) {
     const slot = this.world.slots[t.data.slot];
-    if (run.seals.length < 8) { this.toast(this.world.text('star_wait').replace('%d', run.seals.length), 3.5); return; }
+    // mühürler toplandıkça basılabilir; yalnızca elindeki ve henüz basılmamış mühürler seçilir
     const used = new Set(this.world.slots.map((s) => s.seal).filter(Boolean));
-    const opts = this.data.rooms.filter((r) => !used.has(r.id) || slot.seal === r.id);
+    const opts = this.data.rooms.filter((r) => run.seals.includes(r.id) && (!used.has(r.id) || slot.seal === r.id));
+    if (!opts.length) {
+      const key = run.seals.length ? 'star_all_used' : 'star_wait';
+      this.toast(this.world.text(key).replace('%d', run.seals.length), 3.5);
+      return;
+    }
     const options = opts.map((r) => ({ text: r.seal, img: assets.url(`ui/seal_${r.id}.png`) }));
     if (slot.seal) options.push({ text: 'Mührü geri al' });
     this.choose(slot.thing.title, 'Bu ada hangi mührü basacaksın?', options, (i) => {
@@ -496,7 +502,12 @@ export class Play {
 
   _checkStar() {
     const placed = this.world.slots.filter((s) => s.seal);
-    if (placed.length < 8) { this.toast(`Mühür basıldı (${placed.length}/8).`); return; }
+    this.save();
+    if (placed.length < 8) {
+      const more = run.seals.length < 8 ? ' Öbür mühürler için odalara dön.' : '';
+      this.toast(`Mühür basıldı (${placed.length}/8).${more}`, 3);
+      return;
+    }
     const wrongSlots = this.world.slots.filter((s) => s.seal !== s.owner);
     if (!wrongSlots.length) { this._finish(); return; }
     for (const s of wrongSlots) this._setSlot(s, null);
@@ -614,6 +625,7 @@ export class Play {
       rooms: this.world.rooms.map((r) => r.state()),
       doors: this.world.doors.map((d) => d.open),
       player: [this.player.pos.x, this.player.pos.y, this.player.yaw],
+      slots: this.world.slots.map((sl) => sl.seal),
     };
   }
 
@@ -629,6 +641,10 @@ export class Play {
       if (!room) return;
       room.restore(rs);
       if (room.sealTaken) this.world.markRoomDone(i);
+    });
+    (s.slots || []).forEach((id, i) => {
+      const sl = this.world.slots[i];
+      if (sl && id && run.seals.includes(id)) this._setSlot(sl, id);
     });
     const p = s.player || [START.p.x, START.p.y, START.yaw];
     this.player.place(new V2(p[0], p[1]), p[2]);

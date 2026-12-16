@@ -13,6 +13,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
 const POUCHES = [['p7', 7], ['p5', 5], ['p6', 6], ['p2', 2], ['p4', 4]];
 const SHARES = [['YARISI', 12], ['ÜÇTE BİRİ', 8], ['ALTIDA BİRİ', 4]];
+const ESTATE = 24;   // mirasın tamamı (dinar); paylar bunun yarısı, üçte biri, altıda biri
+const shareText = (i) => `${ESTATE} dinarın ${SHARES[i][0].toLocaleLowerCase('tr')}`;
 const SCALE_AT = V(-2.25, 0.8, -3.9);
 const value = (pid) => (POUCHES.find((p) => p[0] === pid) || [0, 0])[1];
 
@@ -132,8 +134,8 @@ export class Sutayta extends Room {
     const on = this.turn < SHARES.length;
     this.weight.visible = on;
     if (!on) return;
-    this.weightLabel = K.label(SHARES[this.turn][0], 0.42, { size: 48, lineH: 0.055, color: '#fae6b3', outline: '#1a1008', maxLines: 1, pad: 6 });
-    this.weightLabel.position.y = 0.25;
+    this.weightLabel = K.label(`${ESTATE} DİNARIN ${SHARES[this.turn][0]}`, 0.42, { size: 48, lineH: 0.055, color: '#fae6b3', outline: '#1a1008', maxLines: 2, pad: 6 });
+    this.weightLabel.position.set(0.12, 0.29, 0);   // zincirlerin önünde (terazinin ön yüzü +X)
     this.panL.add(this.weightLabel);
   }
 
@@ -175,8 +177,10 @@ export class Sutayta extends Room {
 
   _openScale(ui) {
     if (this.solved) { ui.toast('Üç pay da dengelendi.'); return; }
-    if (!this._havePouches().length) {
-      ui.toast(`Sol kefede mühürlü bir pay ağırlığı var: ${SHARES[this.turn][0]}. Öbür kefeye koyacak para kesesi gerek.`, 3.5);
+    const missing = POUCHES.length - this._havePouches().length;
+    if (missing > 0) {
+      const what = missing === POUCHES.length ? 'Öbür kefeye koyacak para keseleri gerek' : `Odada ${missing} para kesesi daha saklı; önce hepsini bul`;
+      ui.toast(`Sol kefede mühürlü bir pay ağırlığı var: ${shareText(this.turn)}. ${what}.`, 4);
       return;
     }
     const panel = el('div', 'scale-panel');
@@ -191,7 +195,7 @@ export class Sutayta extends Room {
       panel,
       onExit: () => { this.panel = null; },
     });
-    ui.toast('Miras 24 dinar. Keselere dokunarak sağ kefeye koy ya da geri al.', 3.5);
+    ui.toast(`Miras ${ESTATE} dinar. Sol kefede ${shareText(this.turn)} var. Keselere dokunarak sağ kefeye koy ya da geri al.`, 4);
   }
 
   _total() { return this.onPan.reduce((s, pid) => s + value(pid), 0); }
@@ -199,8 +203,8 @@ export class Sutayta extends Room {
   _fillPanel(ui) {
     const panel = this.panel;
     if (!panel) return;
-    const share = SHARES[Math.min(this.turn, SHARES.length - 1)][0];
-    const info = el('div', 'label', `Sol kefe: ${share} · Sağ kefe: ${this._total()} dinar`);
+    const share = shareText(Math.min(this.turn, SHARES.length - 1));
+    const info = el('div', 'label', `Miras ${ESTATE} dinar · Sol kefe: ${share} · Sağ kefe: ${this._total()} dinar`);
     const btns = this._havePouches().map(([pid, v]) => {
       const b = button(`${v} dinar`, 'btn ' + (this.onPan.includes(pid) ? 'primary' : 'answer'), () => this.toggle(pid, ui));
       b.dataset.pouch = pid;
