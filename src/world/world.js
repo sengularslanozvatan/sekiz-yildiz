@@ -199,12 +199,12 @@ export class World {
       this.court.add(roof);
       const lantern = K.model('lantern', [0, 0.7, 0]);
       const at = mid.mul(0.995);
-      lantern.position.set(at.x, colH - 0.75, at.y);
+      lantern.position.set(at.x, colH - 1.0, at.y);   // levhanın yazısını örtmesin diye biraz aşağıda
       this.court.add(lantern);
       const glow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), K.unlit(0xffb866, null, { add: true, opacity: 0.85 }));
-      glow.position.set(at.x, colH - 0.5, at.y);
+      glow.position.set(at.x, colH - 0.75, at.y);
       this.court.add(glow);
-      this.lightSpecs.push({ p: new THREE.Vector3(at.x, colH - 0.45, at.y), color: new THREE.Color(0xffb36b), intensity: 1.05, base: 1.05, distance: 5.5, court: true, phase: k * 1.7 });
+      this.lightSpecs.push({ p: new THREE.Vector3(at.x, colH - 0.7, at.y), color: new THREE.Color(0xffb36b), intensity: 1.05, base: 1.05, distance: 5.5, court: true, phase: k * 1.7 });
     }
   }
 
