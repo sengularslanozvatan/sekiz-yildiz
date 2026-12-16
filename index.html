@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Yedi Yıldız</title>
+<meta name="claude:search" content="Yedi Yıldız, yedi Müslüman kadın âlimi tanıtan üç boyutlu eğitsel bir oyun. Oyuncu yıldızları bulur, kaçış odalarının bulmacalarını çözer ve birinci şahıs bakışla yedi odayı gezer. Lacivert gece ve altın tonlarında, telefonda ve bilgisayarda tarayıcıda oynanır.">
+<link rel="icon" type="image/png" href="index.icon.png">
+<style>
+html,body{margin:0;height:100%;background:#0b0f26;color:#f3e6c4;overflow:hidden;touch-action:none;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#canvas{display:block;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#0b0f26;text-align:center}
+#load img{width:min(46vw,46vh,300px);height:auto}
+#load h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:600;color:#e9c46a;letter-spacing:.01em}
+#bar{width:min(78vw,360px);height:10px;border-radius:5px;background:#1d2450;overflow:hidden}
+#fill{height:100%;width:0;background:#e9c46a;transition:width .25s}
+#msg{min-height:3em;max-width:30em;color:#c9bfa6;font-size:15px}
+#go{display:none;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:#e9c46a;color:#0b0f26;font:600 17px/1 inherit;cursor:pointer}
+#go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="load">
+<img src="index.png" alt="">
+<h1>Yedi Yıldız</h1>
+<div id="bar"><div id="fill"></div></div>
+<div id="msg">Oyun indiriliyor…</div>
+<button id="go" type="button">Yeniden dene</button>
+</div>
+<script src="index.js"></script>
+<script>
+{
+const PARTS = {"index.wasm": {"files": ["index_wasm_0.zip", "index_wasm_1.zip"], "packed": 79487347, "type": "application/wasm"}, "index.pck": {"files": ["index_pck_0.zip", "index_pck_1.zip", "index_pck_2.zip", "index_pck_3.zip"], "packed": 79487347, "type": "application/octet-stream"}};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": true, "fileSizes": {"index.pck": 90518572, "index.wasm": 37685705}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+const load = document.getElementById('load'), fill = document.getElementById('fill'), msg = document.getElementById('msg'), go = document.getElementById('go');
+const total = 79487347;
+let got = 0;
+const mb = (n) => (n / 1e6).toFixed(0);
+const show = () => {
+	fill.style.width = (100 * got / total).toFixed(1) + '%';
+	msg.textContent = got < total ? `Oyun indiriliyor: ${mb(got)} / ${mb(total)} MB` : 'Oyun hazırlanıyor…';
+};
+
+let rawInflate = null;
+async function inflater() {
+	if (typeof DecompressionStream === 'function') {
+		return async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+	}
+	await new Promise((ok, bad) => {
+		const s = document.createElement('script');
+		s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js';
+		s.onload = ok; s.onerror = () => bad(new Error('Açma kitaplığı yüklenemedi.'));
+		document.head.appendChild(s);
+	});
+	return async (bytes) => pako.inflateRaw(bytes);
+}
+
+// Tek dosyalık zip: yerel başlıktan sonra gelen sıkıştırılmış veriyi çıkarır.
+function zipEntry(buf) {
+	const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+	if (v.getUint32(0, true) !== 0x04034b50) throw new Error('Oyun dosyası bozuk indi.');
+	const method = v.getUint16(8, true), size = v.getUint32(18, true);
+	const start = 30 + v.getUint16(26, true) + v.getUint16(28, true);
+	return { method, data: buf.subarray(start, start + size) };
+}
+
+const realFetch = window.fetch.bind(window);
+async function download(url) {
+	const r = await realFetch(url);
+	if (!r.ok) throw new Error('Oyun dosyası indirilemedi.');
+	const rd = r.body.getReader(), bits = [];
+	let n = 0;
+	for (;;) {
+		const { value, done } = await rd.read();
+		if (done) break;
+		bits.push(value); n += value.length; got += value.length; show();
+	}
+	const all = new Uint8Array(n);
+	let o = 0;
+	for (const b of bits) { all.set(b, o); o += b.length; }
+	return all;
+}
+async function partStream(name) {
+	const p = PARTS[name];
+	let i = 0;
+	return new ReadableStream({
+		async pull(c) {
+			if (i >= p.files.length) { c.close(); return; }
+			const e = zipEntry(await download(p.files[i++]));
+			c.enqueue(e.method === 0 ? e.data : await rawInflate(e.data));
+		},
+	});
+}
+window.fetch = async (input, init) => {
+	const url = typeof input === 'string' ? input : input.url;
+	const name = url.split('?')[0].split('/').pop();
+	if (!PARTS[name]) return realFetch(input, init);
+	const stream = await partStream(name);
+	return new Response(stream, { headers: { 'Content-Type': PARTS[name].type } });
+};
+
+function fail(err) {
+	console.error(err);
+	const t = String(err && err.message || err);
+	msg.textContent = /WebGL|webgl/.test(t)
+		? 'Bu tarayıcı üç boyutlu çizimi (WebGL 2) desteklemiyor. Chrome, Safari ya da Firefox’un güncel sürümüyle açın.'
+		: 'Oyun açılamadı: ' + t;
+	go.style.display = 'block';
+}
+go.addEventListener('click', () => location.reload());
+
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) {
+	fail(new Error('Tarayıcıda eksik özellik: ' + missing.join(', ')));
+} else {
+	inflater().then((f) => {
+		rawInflate = f;
+		const engine = new Engine(CONFIG);
+		return engine.startGame({});
+	}).then(() => load.remove(), fail);
+}
+}
+</script>
+</body>
+</html>
