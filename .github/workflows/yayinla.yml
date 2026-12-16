@@ -1,0 +1,51 @@
+# Her gönderimde oyunu derler ve GitHub Pages'e koyar.
+#   main dalı      → https://<hesap>.github.io/<depo>/            (öğrencilerin oynadığı adres)
+#   başka bir dal  → https://<hesap>.github.io/<depo>/onizleme/<dal>/   (değişiklikleri denemek için)
+name: Yayınla
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yayin-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: İçerik denetimi
+        run: npm run check
+      - name: Adres
+        id: adres
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "base=/$REPO/" >> "$GITHUB_OUTPUT"
+          else
+            DAL=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9-' '-' | tr 'A-Z' 'a-z')
+            echo "dir=onizleme/$DAL" >> "$GITHUB_OUTPUT"
+            echo "base=/$REPO/onizleme/$DAL/" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Derle
+        run: npm run build
+        env:
+          BASE: ${{ steps.adres.outputs.base }}
+      - name: Yayınla
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: ${{ steps.adres.outputs.dir }}
+          keep_files: true
+          commit_message: "Yayın: ${{ github.ref_name }}"
+      - name: Adresi yaz
+        run: echo "Oyun adresi https://${{ github.repository_owner }}.github.io${{ steps.adres.outputs.base }}" >> "$GITHUB_STEP_SUMMARY"

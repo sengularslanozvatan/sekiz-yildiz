@@ -1,0 +1,334 @@
+// Sutayta el-Mehâmilî · Hesap Odası (kaynaklara göre)
+// Beş para kesesini topla (bazıları sandıkta, minderde, kutuda saklı) → büyük terazide sırayla yarısı, üçte biri
+// ve altıda biri pay ağırlıklarını keselerle dengele (miras 24 dinar: 12, 8, 4) → iç kapı açılır.
+
+import * as THREE from 'three';
+import * as K from '../core/kit.js';
+import { Room } from '../world/room.js';
+import { sfx } from '../core/sfx.js';
+import { run } from '../game/run.js';
+import { el, button } from '../ui/dom.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const TAU = Math.PI * 2;
+const POUCHES = [['p7', 7], ['p5', 5], ['p6', 6], ['p2', 2], ['p4', 4]];
+const SHARES = [['YARISI', 12], ['ÜÇTE BİRİ', 8], ['ALTIDA BİRİ', 4]];
+const SCALE_AT = V(-2.25, 0.8, -3.9);
+const value = (pid) => (POUCHES.find((p) => p[0] === pid) || [0, 0])[1];
+
+export class Sutayta extends Room {
+  recordSpot(i) {
+    if (i === 0) return [this.cp(2.12, 0.88, 1.32), 80];
+    if (i === 1) return [this.cp(2.22, 0.88, 2.25), 10];
+    return [this.cp(1.08, 0.64, 2.75), 30];
+  }
+
+  buildPuzzle() {
+    this.found = [];
+    this.turn = 0;            // kaçıncı pay tartılıyor
+    this.onPan = [];          // sağ kefedeki keseler
+    this.busy = false;        // dengelenen payın ardından kısa bekleme
+    this.pouchNodes = {};
+    this.hides = [];
+    this.blockC(0.75, 2.2, 1.4, 3.05);      // sandık
+    this.blockC(1.7, 1.15, 2.55, 2.6);      // masa
+    this.blockC(0.5, 2.7, 0.7, 3.1);        // dayalı pano
+    // büyük terazinin masası (sol duvar boyunca)
+    this.put(K.model('table', [1.6, 0.8, 0.75]), V(-2.25, 0, -3.9), 90);
+    this.put(K.blob(0.9, 0.4), V(-2.25, 0.006, -3.9));
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.0), K.mat('rug_red', 1, 0xffffff, { vertexColors: false }));
+    rug.rotation.x = -Math.PI / 2;
+    this.put(rug, V(-1.2, 0.004, -1.6));
+    this.block(-2.65, -4.72, -1.85, -3.08);
+    this._buildScale(SCALE_AT);
+    // beş kese
+    this._pouch('p7', this.cp(1.05, 0.64, 2.4), true);
+    this._pouch('p5', this.cp(1.15, 1.02, 0.42), false);
+    this._pouch('p6', this.cp(1.9, 0.3, 0.6), true);
+    this._pouch('p2', this.cp(1.95, 0.88, 1.75), false);
+    this.put(K.mesh(K.box(0.3, 0.16, 0.22, true), K.mat('wood_warm', 1, 0xcc9e73)), V(-2.3, 0.88, -3.2));
+    this._pouch('p4', V(-2.3, 0.96, -3.2), true);
+    // saklı yerler
+    this._hide('Demirli sandık', [0.7, 0.5, 0.9], this.cp(1.07, 0.35, 2.62), 'Aç', 'p7');
+    this._hide('Mavi minder', [0.95, 0.35, 0.45], this.cp(1.88, 0.25, 0.6), 'İncele', 'p6');
+    this._hide('Ahşap kutu', [0.32, 0.2, 0.26], V(-2.3, 0.96, -3.2), 'Aç', 'p4');
+  }
+
+  _hide(title, size, at, verb, pid) {
+    const t = this.thing('hide', title, size, at, verb);
+    t.data = { pouch: pid };
+    this.hides.push(t);
+  }
+
+  _pouch(pid, at, hidden) {
+    const v = value(pid);
+    const n = this.put(this._pouchMesh(v), at);
+    n.visible = !hidden;
+    const t = this.thing('pouch', `Para kesesi · ${v} dinar`, [0.2, 0.2, 0.2], at.clone().add(V(0, 0.08, 0)), 'Al');
+    t.data = { id: pid, value: v };
+    t.setEnabled(!hidden);
+    this.pouchNodes[pid] = [n, t];
+  }
+
+  _pouchMesh(v) {
+    const n = new THREE.Group();
+    n.add(K.mesh(K.lathe([[0, 0], [0.06, 0.005], [0.085, 0.05], [0.07, 0.1], [0.03, 0.125], [0.04, 0.15], [0, 0.155]], 16), this._bagMat ||= K.colorMat(0x6b4729)));
+    const tag = K.label(String(v), 0.09, { size: 48, lineH: 0.055, color: '#f5db99', maxLines: 1, pad: 2 });
+    tag.position.set(0, 0.07, 0.088);
+    n.add(tag);
+    return n;
+  }
+
+  _buildScale(at) {
+    const brass = K.colorMat(0xc28f3d, { metal: 0.8 });
+    this.scale_ = this.put(new THREE.Group(), at.clone());
+    this.scale_.add(K.mesh(K.lathe([[0, 0], [0.14, 0], [0.12, 0.04], [0.03, 0.07], [0, 0.07]], 24), brass));
+    const col = K.mesh(K.box(0.035, 0.6, 0.035), brass);
+    col.position.y = 0.37;
+    this.scale_.add(col);
+    this.beamNode = new THREE.Group();
+    this.beamNode.position.y = 0.68;
+    this.scale_.add(this.beamNode);
+    this.beamNode.add(K.mesh(K.box(0.02, 0.025, 0.86), brass));
+    const pointer = K.mesh(K.box(0.012, 0.16, 0.012), brass);
+    pointer.position.y = 0.08;
+    this.beamNode.add(pointer);
+    // terazinin önünden (+X) bakınca sol kefe ekranın solunda (+Z), sağ kefe sağında (-Z) kalır
+    this.panL = this._pan(brass, 0.42);
+    this.panR = this._pan(brass, -0.42);
+    // sol kefede pay ağırlığı
+    this.weight = K.mesh(K.lathe([[0, 0], [0.07, 0], [0.075, 0.08], [0.05, 0.11], [0.02, 0.13], [0, 0.13]], 20), K.colorMat(0x4d4d52, { metal: 0.8 }));
+    this.panL.add(this.weight);
+    this.weightLabel = null;
+    this.panItems = new THREE.Group();
+    this.panR.add(this.panItems);
+    this._showRound();
+    this._refreshPan(false);
+    const st = this.thing('scale', 'Büyük terazi', [0.5, 0.9, 1.0], at.clone().add(V(0, 0.45, 0)));
+    st.reach = 2.4;
+    st.stand = this.worldPt(V(-1.2, 0, -3.9));
+  }
+
+  _pan(mat, z) {
+    const hang = new THREE.Group();
+    hang.position.set(0, 0, z);
+    this.beamNode.add(hang);
+    const holder = new THREE.Group();
+    holder.position.y = -0.32;
+    hang.add(holder);
+    for (let k = 0; k < 3; k++) {
+      const a = k * TAU / 3;
+      const chain = K.mesh(K.box(0.006, 0.32, 0.006), mat);
+      chain.position.set(Math.sin(a) * 0.06, -0.16, Math.cos(a) * 0.06);
+      hang.add(chain);
+    }
+    holder.add(K.mesh(K.lathe([[0, 0], [0.11, 0], [0.15, 0.035], [0.155, 0.04]], 24), mat));
+    return holder;
+  }
+
+  /** Sol kefedeki ağırlığın yazısı: tartılan payın adı (her zaman kameraya döner, bkz. tick). */
+  _showRound() {
+    if (this.weightLabel) { this.weightLabel.removeFromParent(); this.weightLabel = null; }
+    const on = this.turn < SHARES.length;
+    this.weight.visible = on;
+    if (!on) return;
+    this.weightLabel = K.label(SHARES[this.turn][0], 0.42, { size: 48, lineH: 0.055, color: '#fae6b3', outline: '#1a1008', maxLines: 1, pad: 6 });
+    this.weightLabel.position.y = 0.25;
+    this.panL.add(this.weightLabel);
+  }
+
+  tick() {
+    if (!this.weightLabel || !this.visible) return;
+    // yazı levhası kameraya bakar
+    const parentQ = this.weightLabel.parent.getWorldQuaternion(new THREE.Quaternion());
+    this.weightLabel.quaternion.copy(parentQ.invert().multiply(this.world.camera.quaternion));
+  }
+
+  use(t, ui) {
+    switch (t.key) {
+      case 'hide': {
+        const pid = t.data.pouch;
+        if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) { ui.toast('Burada başka bir şey yok.'); return; }
+        this.pouchNodes[pid][0].visible = true;
+        this.pouchNodes[pid][1].setEnabled(true);
+        t.setEnabled(false);
+        sfx.play('clunk', 1.2);
+        ui.toast(`${t.title}: içinde bir para kesesi var.`);
+        this.changed();
+        break;
+      }
+      case 'pouch': {
+        const pid = t.data.id;
+        if (!this.found.includes(pid)) this.found.push(pid);
+        this.pouchNodes[pid][0].visible = false;
+        t.setEnabled(false);
+        ui.give(pid, `Kese · ${t.data.value} dinar`, `text:${t.data.value}`, this.rid);
+        this.changed();
+        break;
+      }
+      case 'scale': this._openScale(ui); break;
+      default: break;
+    }
+  }
+
+  _havePouches() { return POUCHES.filter((p) => run.hasItem(p[0])); }
+
+  _openScale(ui) {
+    if (this.solved) { ui.toast('Üç pay da dengelendi.'); return; }
+    if (!this._havePouches().length) {
+      ui.toast(`Sol kefede mühürlü bir pay ağırlığı var: ${SHARES[this.turn][0]}. Öbür kefeye koyacak para kesesi gerek.`, 3.5);
+      return;
+    }
+    const panel = el('div', 'scale-panel');
+    this.panel = panel;
+    this._fillPanel(ui);
+    // terazi ekranın üst yarısında kalsın diye biraz aşağı bakılır (alt kısımda düğmeler var);
+    // alçak ekranlarda (yatay telefon) daha da aşağı
+    const low = window.innerHeight < 520;
+    ui.focus({
+      pos: this.worldPt(SCALE_AT.clone().add(V(low ? 2.1 : 1.45, low ? 1.0 : 0.95, 0))),
+      look: this.worldPt(SCALE_AT.clone().add(V(0, low ? 0.02 : 0.2, 0))),
+      panel,
+      onExit: () => { this.panel = null; },
+    });
+    ui.toast('Miras 24 dinar. Keselere dokunarak sağ kefeye koy ya da geri al.', 3.5);
+  }
+
+  _total() { return this.onPan.reduce((s, pid) => s + value(pid), 0); }
+
+  _fillPanel(ui) {
+    const panel = this.panel;
+    if (!panel) return;
+    const share = SHARES[Math.min(this.turn, SHARES.length - 1)][0];
+    const info = el('div', 'label', `Sol kefe: ${share} · Sağ kefe: ${this._total()} dinar`);
+    const btns = this._havePouches().map(([pid, v]) => {
+      const b = button(`${v} dinar`, 'btn ' + (this.onPan.includes(pid) ? 'primary' : 'answer'), () => this.toggle(pid, ui));
+      b.dataset.pouch = pid;
+      b.style.minHeight = '46px';
+      b.style.padding = '6px 16px';
+      b.disabled = this.busy;
+      return b;
+    });
+    panel.replaceChildren(info, ...btns);
+  }
+
+  /** Bir keseyi sağ kefeye koyar ya da geri alır. */
+  toggle(pid, ui) {
+    if (this.busy || this.solved || this.turn >= SHARES.length || !run.hasItem(pid)) return;
+    const i = this.onPan.indexOf(pid);
+    if (i >= 0) this.onPan.splice(i, 1); else this.onPan.push(pid);
+    sfx.play('clunk', 1.5);
+    this._refreshPan();
+    this._fillPanel(ui);
+    if (this._total() === SHARES[this.turn][1]) this._balanced(ui);
+  }
+
+  /** Sağ kefedeki keseleri çizer ve kolu ağır basan tarafa eğer. */
+  _refreshPan(animate = true) {
+    this.panItems.clear();
+    this.onPan.forEach((pid, k) => {
+      const m = this._pouchMesh(value(pid));
+      m.scale.setScalar(0.6);
+      const row = Math.floor(k / 3);
+      m.position.set(((k % 3) - 1) * 0.08, 0.006 + row * 0.06, (row % 2) * 0.05 - 0.02);
+      this.panItems.add(m);
+    });
+    const target = this.turn < SHARES.length ? SHARES[this.turn][1] : 0;
+    const total = this.turn < SHARES.length ? this._total() : 0;
+    const diff = THREE.MathUtils.clamp((total - target) / 8, -1, 1);
+    // sağ kefe ağırsa (-Z tarafı) aşağı iner; kefeler her zaman dik asılı kalır
+    const tilt = -diff * 0.26;
+    const set = (o, v) => { if (animate) this.world.tween(o, 'x', v, 0.35); else { this.world.tween(o, 'x', v, 0.001); o.x = v; } };
+    set(this.beamNode.rotation, tilt);
+    for (const pan of [this.panL, this.panR]) set(pan.parent.rotation, -tilt);
+  }
+
+  _balanced(ui) {
+    sfx.play('ok');
+    const [name, v] = SHARES[this.turn];
+    ui.toast(`Kefeler dengelendi: ${name} = ${v} dinar.`, 2.6);
+    this.turn += 1;
+    this.onPan = [];
+    this.busy = true;
+    this._fillPanel(ui);
+    this.changed();
+    setTimeout(() => {
+      this.busy = false;
+      this._refreshPan();
+      this._showRound();
+      if (this.turn >= SHARES.length) {
+        sfx.play('unlock', 1.1);
+        for (const [pid] of POUCHES) run.removeItem(pid);
+        ui.toast('Üç pay da doğru: 12, 8 ve 4 dinar. İç kapının kilidi açıldı.', 3.5);
+        if (ui.inFocus()) ui.unfocus();
+        this.setSolved();
+      } else this._fillPanel(ui);
+    }, 900);
+  }
+
+  puzzleStep() { return POUCHES.every((p) => this.found.includes(p[0])) ? 'scale' : 'pouches'; }
+
+  puzzleThings() {
+    const st = this.step();
+    return this.world.things.filter((t) => t.area === this.index && t.enabled && (
+      (st === 'pouches' && (t.key === 'pouch' || (t.key === 'hide' && !this.found.includes(t.data.pouch)))) ||
+      (st === 'scale' && t.key === 'scale')));
+  }
+
+  solveStep(ui) {
+    if (this.step() === 'pouches') {
+      for (const [pid, v] of POUCHES) {
+        if (this.found.includes(pid)) continue;
+        this.found.push(pid);
+        this.pouchNodes[pid][0].visible = false;
+        this.pouchNodes[pid][1].setEnabled(false);
+        run.addItem(pid, `Kese · ${v} dinar`, `text:${v}`, this.rid);
+      }
+      this._syncHides();
+      ui.toast('Beş kese toplandı: 7, 5, 6, 2 ve 4 dinar.');
+      this.changed();
+    } else if (this.step() === 'scale') {
+      this.turn = SHARES.length;
+      this.onPan = [];
+      this.busy = false;
+      this._refreshPan();
+      this._showRound();
+      for (const [pid] of POUCHES) run.removeItem(pid);
+      if (ui.inFocus()) ui.unfocus();
+      ui.toast('Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4.');
+      this.setSolved();
+    }
+  }
+
+  /** Açılmış saklı yerler bir daha seçilmez. */
+  _syncHides() {
+    for (const t of this.hides) {
+      const pid = t.data.pouch;
+      if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) t.setEnabled(false);
+    }
+  }
+
+  saveExtra() {
+    const shown = Object.keys(this.pouchNodes).filter((pid) => this.pouchNodes[pid][1].enabled);
+    return { found: [...this.found], turn: this.turn, shown };
+  }
+
+  loadExtra(d) {
+    for (const pid of d.found || []) {
+      if (!this.pouchNodes[pid]) continue;
+      if (!this.found.includes(pid)) this.found.push(pid);
+      this.pouchNodes[pid][0].visible = false;
+      this.pouchNodes[pid][1].setEnabled(false);
+    }
+    this.turn = Math.max(0, Math.min(SHARES.length, d.turn | 0));
+    this.onPan = [];
+    this._showRound();
+    this._refreshPan(false);
+    for (const pid of d.shown || []) {
+      if (!this.pouchNodes[pid] || this.found.includes(pid)) continue;
+      this.pouchNodes[pid][0].visible = true;
+      this.pouchNodes[pid][1].setEnabled(true);
+    }
+    this._syncHides();
+  }
+}

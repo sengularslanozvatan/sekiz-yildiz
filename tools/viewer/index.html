@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Model bakıcı</title>
+<style>html,body{margin:0;height:100%;background:#222}canvas{display:block}</style></head>
+<body><script type="module">
+// Geliştirme aracı: ?m=yol/model.glb&a=yatay açı&e=yükseklik açısı ile bir modeli dört yönden gösterir.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x3a3a44);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(3, 5, 4); scene.add(d);
+const ktx = new KTX2Loader().setTranscoderPath('/basis/').detectSupport(r);
+const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+const g = await loader.loadAsync(q.get('m'));
+scene.add(g.scene);
+const box = new THREE.Box3().setFromObject(g.scene); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3());
+window.info = { min: box.min.toArray(), max: box.max.toArray(), size: s.toArray() };
+const views = [[0, 25], [90, 25], [180, 25], [270, 25]];
+const W = innerWidth / 2, H = innerHeight / 2;
+r.setScissorTest(true);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.01, 100);
+const rad = s.length() * 1.15;
+views.forEach(([a, e], i) => {
+  const A = THREE.MathUtils.degToRad(a + (+q.get('a') || 0)), E = THREE.MathUtils.degToRad(+q.get('e') || e);
+  cam.position.set(c.x + rad * Math.cos(E) * Math.sin(A), c.y + rad * Math.sin(E), c.z + rad * Math.cos(E) * Math.cos(A));
+  cam.lookAt(c);
+  const x = (i % 2) * W, y = (i < 2 ? 1 : 0) * H;
+  r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); r.render(scene, cam);
+});
+window.done = true;
+</script></body></html>

@@ -1,0 +1,191 @@
+{
+  "_aciklama": "Oyunun bütün metinleri. Kayıtlardaki ('records') cümleler öğretmenin onayladığı bilgilerdir; değiştirmeden önce CLAUDE.md'deki içerik kurallarını okuyun. Kaynağı zayıf kişilerde ('hedge': true) her kayıt 'Kaynaklara göre' ile başlar.",
+  "texts": {
+    "title": "Sekiz Yıldız",
+    "subtitle": "İslam bilim kadınları",
+    "intro": "Gece yarısı. Eski bir ilim evinin avlusunda yalnızsın; avlunun kapısı kilitli. Avluya sekiz kapı açılıyor. Her oda bir bilim insanının izini taşıyor ve her odanın iç kapısının ardında bir mühür saklı. Sekiz mührü topla, şadırvanın çevresindeki yıldızda her mührü sahibinin adına bas.",
+    "controls_touch": "Sol başparmağınla yürü, sağ başparmağınla etrafına bak. Bir nesneye dokunursan oraya yürür ve onu incelersin. Telefonu yan çevirirsen daha geniş görürsün.",
+    "controls_desktop": "W, A, S, D ya da ok tuşlarıyla yürü; fareyi sürükleyerek etrafına bak; nesnelere tıkla. E tuşu yakındaki nesneyi kullanır.",
+    "rules": "• 25 dakikan var. Süre bitse de oyun sürer; yalnızca sonucun düşer.\n• Her odada kayıt tomarları var. Odanın iç kapısı, kayıtların hepsi okunmadan açılmaz.\n• Yanlış deneme 10 saniye, ipucu 30 saniye, çözümü görmek 60 saniye götürür.",
+    "overtime": "Süre doldu. Oyun sürüyor; kapılar hâlâ açılabilir.",
+    "court": "Avlu",
+    "court_sub": "Sekiz kapıdan birine yürü.",
+    "star_wait": "Şadırvanın çevresindeki yıldız: sekiz köşede sekiz ad. Mühürlerin: %d/8.",
+    "door_bolts": "İç kapının sürgüleri kayıtlara bağlı. Okunan kayıt: %d/%d.",
+    "door_mechanism": "İç kapı kilitli. Kilidi açan düzenek bu odada bir yerde.",
+    "seal_taken": "Mühür alındı. Avluya dönüp başka bir kapı seçebilirsin.",
+    "wrong": "Olmadı · −10 sn",
+    "finished": "Oyunu tamamladın. Öğretmenine haber verebilirsin.",
+    "rotate": "Telefonu yan çevirirsen daha geniş görürsün."
+  },
+  "slot_order": [3, 0, 5, 1, 6, 2, 7, 4],
+  "rooms": [
+    {
+      "id": "rufeyde",
+      "name": "Rufeyde el-Eslemiyye",
+      "short": "Rufeyde",
+      "hedge": false,
+      "title": "Bakım Odası",
+      "seal": "Çadır mührü",
+      "brief": "Boş bir bakım yatağı, sönük bir kandil. Yatağı bir yaralı için hazırla.",
+      "records": [
+        { "title": "İlk hemşire", "text": "Rufeyde el-Eslemiyye, erken İslam döneminin ilk hemşiresi olarak anılır." },
+        { "title": "Bakım çadırı", "text": "Rufeyde'nin Mescid-i Nebevî'de bir çadırı vardı. Yaralıları bu çadırda tedavi ederdi." },
+        { "title": "Hendek'in yaralısı", "text": "Hendek Gazvesi'nde yaralanan Sa'd bin Muâz'ı Rufeyde tedavi etti." }
+      ],
+      "hints": {
+        "flint": ["Kandili yakmak için ateş gerek. Duvar rafındaki testilere bak.", "Çakmaktaşı, sol duvardaki rafta duran testilerden birinin içinde."],
+        "lamp": ["Kandil, gerili bezin arkasında. Onu yak, sonra bezin önüne geç.", "Kandil yanınca bezin üstünde dört işaret belirir: bakımın sırası."],
+        "supplies": ["Yatağa dört şey gerek: su, merhem, sargı ve örtü. Odayı ara.", "Su tası alçak masada, merhem soldaki rafta, sargı yerdeki bez yığınının önünde, örtü dürülmüş yatakların yanında."],
+        "tag": ["Yatağın başucundaki askıya kimin adı asılmalı? Kayıtlarda Hendek'te yaralanan kişiyi ara.", "Hendek Gazvesi'nde yaralanan ve Rufeyde'nin tedavi ettiği kişi: Sa'd bin Muâz."],
+        "order": ["Bakımın sırası, kandil yanınca bezin üstünde görünür.", "Sıra: su, merhem, sargı, örtü."]
+      },
+      "opened": "Rufeyde el-Eslemiyye, erken İslam döneminin ilk hemşiresi olarak anılır. Hendek Gazvesi'nde yaralanan Sa'd bin Muâz'ı tedavi etti."
+    },
+    {
+      "id": "sifa",
+      "name": "Şifâ bint Abdullah",
+      "short": "Şifâ",
+      "hedge": false,
+      "title": "Yazı Odası",
+      "seal": "Kalem mührü",
+      "brief": "Duvardaki yazı levhasında beş boş yuva var. Levha, bu odanın sahibinin yazı öğrettiği kişinin adını bekliyor.",
+      "records": [
+        { "title": "Az bilinen bir beceri", "text": "Şifâ, Mekke'de okuma yazma bilen az sayıdaki kadından biriydi." },
+        { "title": "Hafsa'nın öğretmeni", "text": "Şifâ bint Abdullah, Hz. Hafsa'ya yazı öğretti." },
+        { "title": "Rukye", "text": "Şifâ bint Abdullah, Hz. Hafsa'ya rukye de öğretti." }
+      ],
+      "hints": {
+        "letters": ["Harf kalıpları odaya dağılmış: yazı masasında, sepette, minderin altında, pencerede, sandıkta ve rafta.", "Sekiz harf var; levha için beşi gerekli. Hepsini topla, sonra levhaya git."],
+        "word": ["Şifâ kime yazı öğretti? 'Hafsa'nın öğretmeni' kaydında yazıyor.", "Levhaya H, A, F, S, A harflerini diz."]
+      },
+      "opened": "Şifâ bint Abdullah, okuma yazma bilenlerin az olduğu bir çağda Hz. Hafsa'ya yazı ve rukye öğretti."
+    },
+    {
+      "id": "zeyneb",
+      "name": "Benî Evd'li Zeyneb",
+      "short": "Zeyneb",
+      "hedge": false,
+      "title": "Hekim Odası",
+      "seal": "Göz mührü",
+      "brief": "İlaç dolabında dokuz kavanoz var; anahtar yalnızca birinde. Hangisi olduğu, hastanın gördüğü yerden görünür.",
+      "records": [
+        { "title": "Kadın hekim", "text": "Zeyneb, Benî Evd kabilesinden bir kadın hekimdi." },
+        { "title": "Göz hastalıkları", "text": "Zeyneb göz hastalıklarını tedavi ederdi. Adı, İbn Ebî Usaybia'nın hekimler tarihinde geçer." },
+        { "title": "Göz ilacı", "text": "Anlatıldığına göre gözü iltihaplanan bir hasta ona geldi. Zeyneb gözüne ilaç sürdü ve \"Uzan ki ilaç gözüne yayılsın\" dedi." }
+      ],
+      "hints": {
+        "look": ["'Göz ilacı' kaydında hekim hastaya ne diyor? Ona uy.", "Sedire uzan ve tavana bak: asılı teller bir işaret çizer."],
+        "jar": ["Tellerin çizdiği işareti dolaptaki kavanozlarda ara.", "Gözbebeği yıldız olan ve üstünde üç çizgi bulunan kavanozu aç."],
+        "door": ["Anahtar sende. İç kapıya git.", "İç kapıya dokun; anahtar kendiliğinden kullanılır."]
+      },
+      "opened": "Benî Evd'li Zeyneb, göz hastalıklarını tedavi eden bir kadın hekimdi."
+    },
+    {
+      "id": "mecritiyye",
+      "name": "Fâtıma el-Mecrîtiyye",
+      "short": "Fâtıma",
+      "hedge": true,
+      "title": "Gözlem Odası",
+      "seal": "Küre mührü",
+      "brief": "Masada yarım kalmış bir usturlap gövdesi duruyor. Parçaları bul ve usturlabı doğru sırayla kur.",
+      "records": [
+        { "title": "Usturlap yapımcısı", "text": "Kaynaklara göre Fâtıma el-Mecrîtiyye usturlap yapımcısıydı." },
+        { "title": "Astronomun kızı", "text": "Kaynaklara göre Fâtıma, astronom el-Mecrîtî'nin kızıydı." },
+        { "title": "Usturlap ne işe yarar?", "text": "Usturlap, Güneş'in ve gezegenlerin konumunu belirlemeye yarayan bir alettir." }
+      ],
+      "hints": {
+        "parts": ["Usturlabın üç parçası odaya dağılmış: sandıkta, yazı masasının yanında ve gök küresinin dibinde.", "Üç parçayı da topla: enlem levhası, örümcek (yıldız haritası) ve gözetleme cetveli."],
+        "assemble": ["Masadaki çizim, parçaların gövdeye hangi sırayla konduğunu gösteriyor.", "Sıra: önce enlem levhası, sonra örümcek, en son gözetleme cetveli."]
+      },
+      "opened": "Kaynaklara göre Fâtıma el-Mecrîtiyye, astronom el-Mecrîtî'nin kızıydı ve usturlap yapardı."
+    },
+    {
+      "id": "meryem",
+      "name": "Meryem el-İcliyye",
+      "short": "Meryem",
+      "hedge": false,
+      "title": "Usturlap Atölyesi",
+      "seal": "Usturlap mührü",
+      "brief": "Dev usturlabın ortası boş. Usturlap levhaları belli bir enleme göre yapılırdı: ustanın çalıştığı şehrin levhasını tak, sonra halkaları hizala.",
+      "records": [
+        { "title": "Halep'in ustası", "text": "Meryem el-İcliyye, 10. yüzyılda Halep'te usturlap yaptı." },
+        { "title": "Emirin usturlapları", "text": "Meryem el-İcliyye, usturlaplarını Halep emiri Seyfüddevle için yaptı." },
+        { "title": "Gökyüzünü ölçmek", "text": "Usturlap, Güneş'in ve gezegenlerin gökyüzündeki konumunu belirlemeye yarar." }
+      ],
+      "hints": {
+        "plate": ["El-İcliyye hangi şehirde çalıştı? Kayıtlara bak.", "Halep levhasını usturlaba tak."],
+        "rings": ["Üç halkadaki delikleri en üste, işaretin hizasına getir; lambanın ışığı hepsinden geçmeli.", "Bir halkayı çevirmek bir içtekini de çeviriyor. Önce dış halkayı, sonra ortadakini, en son içtekini ayarla."]
+      },
+      "opened": "Meryem el-İcliyye, 10. yüzyılda Halep emiri Seyfüddevle için usturlap yaptı. Usturlap, Güneş'in ve gezegenlerin konumunu belirlemeye yarar."
+    },
+    {
+      "id": "lubna",
+      "name": "Kurtubalı Lübnâ",
+      "short": "Lübnâ",
+      "hedge": true,
+      "title": "Problem Odası",
+      "seal": "Pergel mührü",
+      "brief": "Sandığın kilidinde iki pirinç kadran var: biri geometri, biri cebir. İki problemin yanıtı kilidi açar.",
+      "records": [
+        { "title": "Kurtuba", "text": "Kaynaklara göre Lübnâ, 10. yüzyılda Kurtuba'da yaşadı." },
+        { "title": "Geometri", "text": "Kaynaklara göre Lübnâ geometri problemleri üzerinde çalıştı." },
+        { "title": "Cebir", "text": "Kaynaklara göre Lübnâ cebir problemleri üzerinde de çalıştı." }
+      ],
+      "hints": {
+        "sheets": ["İki problem kâğıdı odada saklı: biri kitaplıkta, biri yazı tahtasının arkasında.", "İki kâğıdı da bul ve oku; biri geometri, biri cebir problemi."],
+        "dials": ["Geometri: dik kenarları 3 ve 4 olan üçgenin üçüncü kenarı. Cebir: üç katına 4 eklenince 25 eden sayı.", "Geometri kadranını 5'e, cebir kadranını 7'ye getir."],
+        "key": ["Sandık açıldı. İçindeki anahtarı al.", "Anahtarı al ve iç kapıya git."]
+      },
+      "opened": "Kaynaklara göre Kurtubalı Lübnâ, 10. yüzyılda geometri ve cebir problemleri üzerinde çalıştı."
+    },
+    {
+      "id": "sutayta",
+      "name": "Sutayta el-Mehâmilî",
+      "short": "Sutayta",
+      "hedge": true,
+      "title": "Hesap Odası",
+      "seal": "Terazi mührü",
+      "brief": "Büyük terazinin bir kefesinde mühürlü bir pay ağırlığı duruyor. Öbür kefeye o payı karşılayan para keselerini koy.",
+      "records": [
+        { "title": "Bağdat", "text": "Kaynaklara göre Sutayta el-Mehâmilî, 10. yüzyılda Bağdat'ta yaşadı." },
+        { "title": "Aritmetik", "text": "Kaynaklara göre Sutayta aritmetikte, yani hesapta uzmandı." },
+        { "title": "Miras hesabı", "text": "Kaynaklara göre Sutayta miras hesabında da uzmandı: bir mirasın paylara nasıl bölüneceğini hesaplardı." }
+      ],
+      "hints": {
+        "pouches": ["Beş para kesesi odaya saklanmış: sandıkta, kitap rafında, minderde, masada ve kutuda.", "Keselerin hepsini topla, sonra büyük teraziye git."],
+        "scale": ["Miras 24 dinar. Kefedeki ağırlık hangi pay? O payı keselerle karşıla.", "Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4."]
+      },
+      "opened": "Kaynaklara göre Sutayta el-Mehâmilî, 10. yüzyılda Bağdat'ta aritmetik ve miras hesabı uzmanıydı."
+    },
+    {
+      "id": "cerrah",
+      "name": "Sabuncuoğlu'nun kadın cerrahları",
+      "short": "Kadın cerrahlar",
+      "hedge": false,
+      "title": "Cerrahi Odası",
+      "seal": "Kitap mührü",
+      "brief": "Rahledeki cerrahi kitabının üç çizimi yerinden çıkmış. Yaprakları bul ve her birini doğru sayfaya yerleştir.",
+      "records": [
+        { "title": "Cerrahi kitabı", "text": "Şerefeddin Sabuncuoğlu bir cerrahi kitabı yazdı." },
+        { "title": "Kadın cerrahlar", "text": "Sabuncuoğlu'nun cerrahi kitabında, kadın hastalara işlem uygulayan kadın cerrahların çizimleri vardır." },
+        { "title": "Çizimler", "text": "Bu çizimler, kadınların kadın hastalara uyguladığı doğum ve jinekolojik (kadın hastalıklarıyla ilgili) işlemleri gösterir." }
+      ],
+      "hints": {
+        "leaves": ["Üç çizimli yaprak odada saklı: yatağın örtüsünün altında, ilaç dolabında ve paravanın arkasında.", "Üç yaprağı da topla, sonra rahledeki kitaba git."],
+        "book": ["Her sayfanın kenarında bir aletin ana hattı çizili. Yapraktaki kadın cerrahın elindeki aleti bul.", "Çengelli yaprak birinci sayfaya, kaşık uçlu yaprak ikinci sayfaya, kıskaçlı yaprak üçüncü sayfaya."]
+      },
+      "opened": "Şerefeddin Sabuncuoğlu'nun cerrahi kitabında, kadın cerrahların kadın hastalara doğum ve jinekolojik işlemler uyguladığı çizimler vardır."
+    }
+  ],
+  "star": {
+    "title": "Sekiz Köşeli Yıldız",
+    "brief": "Her mührü, o odanın sahibinin adının üstüne bas.",
+    "hints": {
+      "seals": [
+        "Mühürlerdeki simgeler odaları anlatıyor: çadır, kalem, göz, küre, usturlap, pergel, terazi, kitap.",
+        "Çadır Rufeyde, kalem Şifâ, göz Zeyneb, küre Fâtıma, usturlap Meryem, pergel Lübnâ, terazi Sutayta, kitap Sabuncuoğlu'nun kadın cerrahları."
+      ]
+    }
+  }
+}
