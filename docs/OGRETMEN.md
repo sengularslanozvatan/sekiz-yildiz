@@ -18,7 +18,6 @@
    `https://sengularslanozvatan.github.io/sekiz-yildiz/onizleme/<dal-adı>/`. Gönderimden birkaç dakika sonra açılır.
 4. Önizlemede oyunu deneyin. Beğenirseniz Claude'a **"yayına al"** yazın. Claude değişikliği ana dala (`main`) geçirir;
    öğrencilerin adresi birkaç dakika içinde güncellenir. Bir değişikliği geri almak isterseniz "son değişikliği geri al" deyin.
-   (Claude bu adımı yalnızca öğretmen istediğinde yapar.)
 
 Kişiler hakkındaki bilgiler (kayıtlar) yalnızca sizin verdiğiniz bilgilerden oluşur. Claude yeni bir bilgi eklemez;
 bir bilgiyi değiştirmek isterseniz metni ve kaynağını siz verin. Kaynağı zayıf kişilerde "Kaynaklara göre" ifadesi korunur.
