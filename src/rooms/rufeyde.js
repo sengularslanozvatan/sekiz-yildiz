@@ -21,7 +21,7 @@ export class Rufeyde extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(2.62, 0.62, 2.62), 20];   // köşedeki yatakta
     if (i === 1) return [V(2.05, 0.42, -2.65), 90];         // boş bakım yatağının ayak ucunda
-    return [this.cp(1.5, 0.66, 2.32), 70];                  // alçak masada
+    return [this.cp(1.22, 0.6, 2.42), 90];                  // alçak masada, çanakların yanında
   }
 
   buildPuzzle() {

@@ -22,7 +22,7 @@ export class Sutayta extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(2.12, 0.88, 1.32), 80];
     if (i === 1) return [this.cp(2.22, 0.88, 2.25), 10];
-    return [this.cp(1.08, 0.64, 2.75), 30];
+    return [this.cp(1.08, 0.69, 2.78), 90];    // sandığın kapağında
   }
 
   buildPuzzle() {

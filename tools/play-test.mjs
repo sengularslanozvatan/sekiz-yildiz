@@ -81,7 +81,7 @@ try {
         await new Promise((res) => setTimeout(res, 150)); __t.close();
       }
       if (!r.solved) return { ok: false, steps, why: 'düzenek çözülmedi' };
-      r.records.forEach((t) => { p._readRecord(r, t.data.record); __t.close(); });
+      r.records.forEach((t) => { r.markRead(t.data.record); p._readRecord(r, t.data.record); __t.close(); });   // önceden okunmuş sayılır: okuma süresi beklenmez
       await new Promise((res) => setTimeout(res, 300)); __t.close();
       if (!r.innerOpen) r.tryOpenInner();
       if (r.step() !== 'seal') return { ok: false, steps, why: 'iç kapı açılmadı: ' + r.step() };

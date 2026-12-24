@@ -145,7 +145,7 @@ function drawDial(g, w, h) {
 
 export class Lubna extends Room {
   recordSpot(i) {
-    if (i === 0) return [V(-0.95, 0.8, -3.05), 70];          // ortadaki yazı masasında
+    if (i === 0) return [V(-0.95, 0.825, -3.05), 70];          // ortadaki yazı masasında
     if (i === 1) { const p = this.cp(0.6, 0, 2.5); p.y = 1.11; return [p, 0]; }   // soldaki kitaplığın rafında, yan tahtaya ve kitaplara değmeden
     return [this.cp(0.62, 0.9, 1.3), 0];                       // iç kapının yanındaki dolabın üstünde
   }

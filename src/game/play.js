@@ -21,6 +21,13 @@ const LOOK_DEG_PER_PX = 0.22;
 const STICK_R = 60;
 const START = { p: new V2(0, 4.6), yaw: 0 };
 
+/** Bir metni okumak için gereken süre (saniye): dakikada yaklaşık 150 sözcük, en az 4, en çok 15 saniye.
+ *  Kayıt ilk kez açıldığında "Tamam" düğmesi bu süre dolunca açılır. */
+export function readingSeconds(text) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(15, Math.max(4, Math.round(2 + words / 2.5)));
+}
+
 export class Play {
   constructor(app, renderer, data, { resume = false, onExit, onFinish }) {
     this.app = app;
@@ -71,12 +78,13 @@ export class Play {
     this.renderer.setPixelRatio(this._fps.scale);
     this._raf = requestAnimationFrame((t) => this._frame(t));
     this._autosave = setInterval(() => this.save(), 15000);
-    if (import.meta.env.DEV) { window.__play = this; window.__V2 = V2; }   // geliştirme ve otomatik deneme için
+    if (import.meta.env.DEV) { window.__play = this; window.__V2 = V2; window.__sfx = sfx; }   // geliştirme ve otomatik deneme için
   }
 
   dispose() {
     cancelAnimationFrame(this._raf);
     clearInterval(this._autosave);
+    sfx.setMusic('sadirvan', 0);
     window.removeEventListener('resize', this._onResize);
     document.removeEventListener('visibilitychange', this._onHide);
     window.removeEventListener('keydown', this._onKeyDown);
@@ -143,6 +151,16 @@ export class Play {
     }
   }
 
+  /** Şadırvan müziği: avluda şadırvana yaklaştıkça açılır (3,5 m içinde tam ses, 10 m ötede sessiz), odalarda susar. */
+  _music() {
+    let level = 0;
+    if (this.world.area === -1 && ['walk', 'focus', 'done'].includes(this.state)) {
+      const d = Math.hypot(this.player.pos.x, this.player.pos.y);
+      level = Math.max(0, Math.min(1, (10 - d) / (10 - 3.5)));
+    }
+    sfx.setMusic('sadirvan', level);
+  }
+
   toast(text, seconds = 2.6) { toast(this.root, text, seconds); }
 
   _modal(title, content, buttons, onChoose, opts) {
@@ -154,12 +172,12 @@ export class Play {
   }
 
   /** Kayıt kartı: parşömen görünümlü metin, "Kaynaklara göre" rozeti ve not. */
-  card(title, text, { note = '', hedge = false, onClose = null } = {}) {
+  card(title, text, { note = '', hedge = false, onClose = null, lockSeconds = 0 } = {}) {
     const v = el('div', 'card');
     if (hedge) v.appendChild(el('div', 'chip', 'Kaynaklara göre'));
     v.appendChild(el('div', 'paper', text));
     if (note) v.appendChild(el('p', 'note', note));
-    this._modal(title, v, [['Tamam', 'primary']], () => { if (onClose) onClose(); });
+    this._modal(title, v, [['Tamam', 'primary']], () => { if (onClose) onClose(); }, { lockSeconds });
   }
 
   info(title, text, onClose = null) {
@@ -448,6 +466,7 @@ export class Play {
     if (first) sfx.play('found');
     this.card(rec.title, rec.text, {
       hedge: room.data.hedge,
+      lockSeconds: first ? readingSeconds(rec.text) : 0,
       onClose: () => {
         if (first && room.solved && room.recordsLeft() === 0) room.tryOpenInner();
         else if (first && room.recordsLeft() > 0) this.toast(`Bu odada ${room.recordsLeft()} kayıt daha var.`);
@@ -671,6 +690,7 @@ export class Play {
     this._keyMove(dt);
     run.tick(dt);
     this.world.update(dt);
+    this._music();
     this.renderer.render(this.world.scene, this.world.camera);
     // saat ve süre bildirimi
     const left = run.timeLeft;

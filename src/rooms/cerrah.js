@@ -39,7 +39,7 @@ export class Cerrah extends Room {
   }
 
   recordSpot(i) {
-    if (i === 0) return [this.cp(2.86, 0.87, 2.82), 25];   // köşedeki rahlede, kapalı kitabın üstünde
+    if (i === 0) return [this.cp(2.86, 0.83, 2.82), 25];   // köşedeki rahlede, kapalı kitabın üstünde
     if (i === 1) return [this.cp(2.3, 1.05, 1.86), 95];    // tedavi yatağının ayak ucunda
     return [V(2.33, 0.62, -4.7), -15];                       // açık kitabın yanındaki sehpada
   }

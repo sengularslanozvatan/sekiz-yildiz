@@ -40,7 +40,7 @@ export function setIcon(b, name) {
  * Pencere: başlık, içerik (öğe) ve düğmeler. buttons: [[metin, sınıf], ...]
  * Seçilen düğmenin sırasıyla onChoose çağrılır; Esc ya da dışarı dokunmak cancel sırasını seçer.
  */
-export function modal(root, title, content, buttons, onChoose = null, { cancel = buttons.length - 1, wide = false } = {}) {
+export function modal(root, title, content, buttons, onChoose = null, { cancel = buttons.length - 1, wide = false, lockSeconds = 0 } = {}) {
   const back = el('div', 'modal-back');
   const box = el('div', 'modal' + (wide ? ' wide' : ''), null, { role: 'dialog', 'aria-modal': 'true' });
   if (title) box.appendChild(el('h2', '', title));
@@ -49,8 +49,10 @@ export function modal(root, title, content, buttons, onChoose = null, { cancel =
   box.appendChild(body);
   const row = el('div', 'modal-row');
   let closed = false;
+  // lockSeconds: düğmeler bu süre dolana kadar kapalıdır (ör. kayıt metnini okumaya zaman tanımak için)
+  let locked = lockSeconds > 0;
   const close = (i) => {
-    if (closed) return;
+    if (closed || locked) return;
     closed = true;
     back.remove();
     document.removeEventListener('keydown', onKey);
@@ -64,7 +66,19 @@ export function modal(root, title, content, buttons, onChoose = null, { cancel =
   document.addEventListener('keydown', onKey);
   root.appendChild(back);
   const first = row.querySelector('button');
-  if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
+  if (locked) {
+    const btns = [...row.querySelectorAll('button')];
+    const labels = btns.map((b) => b.textContent);
+    let left = Math.ceil(lockSeconds);
+    const show = () => btns.forEach((b, k) => { b.disabled = left > 0; b.textContent = left > 0 ? `${labels[k]} (${left})` : labels[k]; });
+    show();
+    const timer = setInterval(() => {
+      left -= 1;
+      if (closed) { clearInterval(timer); return; }
+      if (left <= 0) { clearInterval(timer); locked = false; if (first) first.focus({ preventScroll: true }); }
+      show();
+    }, 1000);
+  } else if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
   return { close, box, body };
 }
 

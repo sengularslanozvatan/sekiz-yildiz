@@ -17,9 +17,9 @@ const ASTRO = V(-1.45, 1.33, -3.0);                         // halkaların merke
 
 export class Meryem extends Room {
   recordSpot(i) {
-    if (i === 0) return [this.cp(1.25, 0.93, 2.62), 10];
+    if (i === 0) return [this.cp(1.25, 0.97, 2.42), 0];    // masada, aletlerin önünde
     if (i === 1) return [this.cp(0.78, 0.72, 1.86), 0];   // küpün kapağının üstünde
-    return [this.cp(2.25, 0.93, 2.6), -20];
+    return [this.cp(2.4, 0.94, 2.8), 0];                   // masanın öbür ucunda, pirinç aletten uzakta
   }
 
   buildPuzzle() {
