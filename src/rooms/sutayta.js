@@ -143,16 +143,18 @@ export class Sutayta extends Room {
     const on = this.turn < SHARES.length;
     this.weight.visible = on;
     if (!on) return;
-    this.weightLabel = K.label(shareText(this.turn).toLocaleUpperCase(lang()), 0.42, { size: 48, lineH: 0.055, color: '#fae6b3', outline: '#1a1008', maxLines: 2, pad: 6 });
-    this.weightLabel.position.set(0.12, 0.29, 0);   // zincirlerin önünde (terazinin ön yüzü +X)
+    // Ağırlığın önüne yaslanmış parşömen etiket (terazinin ön yüzü +X, oyuncu bu yönden bakar)
+    this.weightLabel = new THREE.Group();
+    const tag = K.label(shareText(this.turn).toLocaleUpperCase(lang()), 0.2, { size: 48, lineH: 0.04, color: '#2a1608', bg: '#e9d3a4', maxLines: 2, pad: 8 });
+    tag.position.y = tag.userData.labelHeight / 2;
+    this.weightLabel.add(tag);
+    const edge = K.mesh(K.box(0.21, tag.userData.labelHeight + 0.012, 0.004), K.colorMat(0x6b4a25));
+    edge.position.set(0, tag.userData.labelHeight / 2, -0.003);
+    this.weightLabel.add(edge);
+    this.weightLabel.position.set(0.085, 0.04, 0);
+    this.weightLabel.rotation.set(0, Math.PI / 2, 0);
+    this.weightLabel.rotateX(-0.28);                 // ağırlığa doğru hafifçe geriye yaslı
     this.panL.add(this.weightLabel);
-  }
-
-  tick() {
-    if (!this.weightLabel || !this.visible) return;
-    // yazı levhası kameraya bakar
-    const parentQ = this.weightLabel.parent.getWorldQuaternion(new THREE.Quaternion());
-    this.weightLabel.quaternion.copy(parentQ.invert().multiply(this.world.camera.quaternion));
   }
 
   use(t, ui) {

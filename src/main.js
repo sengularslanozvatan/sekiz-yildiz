@@ -36,10 +36,12 @@ async function boot() {
   renderer.domElement.className = 'view';
   assets.init(renderer);
   const fill = document.getElementById('boot-fill');
-  const msg = document.getElementById('boot-msg');
+  document.getElementById('boot-title').textContent = DATA.texts.title;
+  // İlerleme yazıyla gösterilmez (yalnızca çubuk); ekran okuyucular için çubuğun etiketi seçilen dilde
+  const bar = fill.parentElement;
   assets.onProgress = (n, total) => {
     fill.style.width = `${Math.round((100 * n) / Math.max(total, 1))}%`;
-    msg.textContent = _t("Oyun yükleniyor: {n} / {total}", { n: n, total: total });
+    bar.setAttribute('aria-label', _t("Oyun yükleniyor: {n} / {total}", { n: n, total: total }));
   };
   try {
     await Promise.all([
