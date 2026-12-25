@@ -9,18 +9,19 @@ import { Room } from '../world/room.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
 import { el, button } from '../ui/dom.js';
+import { t as _t } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const D2R = THREE.MathUtils.degToRad;
 
 // Yapraklar: hangi alet, hangi sayfa, nerede saklı (sayfa sırası: çengel 1, kaşık uçlu 2, kıskaç 3)
 const LEAVES = [
-  { id: 'leaf_hook', tool: 'hook', page: 0, spot: 'screen', title: 'Paravanın ardındaki yaprak' },
-  { id: 'leaf_spoon', tool: 'spoon', page: 1, spot: 'bed', title: 'Örtünün altındaki yaprak' },
-  { id: 'leaf_forceps', tool: 'forceps', page: 2, spot: 'cabinet', title: 'Dolaptaki yaprak' },
+  { id: 'leaf_hook', tool: 'hook', page: 0, spot: 'screen', title: _t("Paravanın ardındaki yaprak") },
+  { id: 'leaf_spoon', tool: 'spoon', page: 1, spot: 'bed', title: _t("Örtünün altındaki yaprak") },
+  { id: 'leaf_forceps', tool: 'forceps', page: 2, spot: 'cabinet', title: _t("Dolaptaki yaprak") },
 ];
 const PAGE_TOOLS = ['hook', 'spoon', 'forceps'];
-const CAPTIONS = ['Birinci çizim', 'İkinci çizim', 'Üçüncü çizim'];
+const CAPTIONS = [_t("Birinci çizim"), _t("İkinci çizim"), _t("Üçüncü çizim")];
 
 // Kitabın ölçüleri (metre) ve sayfa tuvali (piksel)
 const PW = 0.34, PH = 0.453;
@@ -75,23 +76,23 @@ export class Cerrah extends Room {
 
     // ── yapraklar ve saklandıkları yerler ──
     this.cues = {};
-    const bed = this.thing('bed', 'Tedavi yatağı', [2.1, 0.32, 0.95], this.cp(1.5, 0.9, 1.86));
+    const bed = this.thing('bed', _t("Tedavi yatağı"), [2.1, 0.32, 0.95], this.cp(1.5, 0.9, 1.86));
     bed.reach = 2.4;
     bed.data = { leaf: 'leaf_spoon' };
     // örtünün kenarından ucu görünen yaprak: yatağın üstünde, üzerine örtünün bir katı kıvrılmış
     this.cues.leaf_spoon = this._cue('leaf_spoon', this.cp(1.16, 1.03, 2.14), [0.2, 0.14], (m) => { m.rotation.set(D2R(-90), 0, D2R(24)); });
     const flap = K.mesh(K.box(0.34, 0.006, 0.16, false), K.mat('linen', 0.6, 0xf4f5f8, { vertexColors: false }));
     this.put(flap, this.cp(1.13, 1.036, 2.02), 6);
-    const cab = this.thing('cabinet', 'İlaç dolabı', [0.92, 1.75, 0.45], this.cp(0.83, 1.2, 0.6));
+    const cab = this.thing('cabinet', _t("İlaç dolabı"), [0.92, 1.75, 0.45], this.cp(0.83, 1.2, 0.6));
     cab.reach = 2.75;
     cab.stand = this.worldPt(V(-0.05, 0, -3.7));
     cab.data = { leaf: 'leaf_forceps' };
     this.cues.leaf_forceps = this._cue('leaf_forceps', this.cp(1.13, 1.465, 0.675), [0.12, 0.16], (m) => { m.rotation.set(D2R(-8), 0, D2R(6)); });   // rafta, kavanozlara yaslı
-    const scr = this.thing('screen', 'Katlanır paravan', [1.95, 1.8, 0.5], this.cp(2.27, 1.0, 0.55));
+    const scr = this.thing('screen', _t("Katlanır paravan"), [1.95, 1.8, 0.5], this.cp(2.27, 1.0, 0.55));
     scr.reach = 2.4;
     scr.data = { leaf: 'leaf_hook' };
     this.cues.leaf_hook = this._cue('leaf_hook', this.cp(3.15, 0.236, 0.56), [0.17, 0.22], (m) => { m.rotation.set(D2R(-90), 0, D2R(28)); });
-    const tray = this.thing('tray', 'Alet tepsisi', [0.75, 0.3, 0.45], this.cp(1.43, 0.35, 2.75));
+    const tray = this.thing('tray', _t("Alet tepsisi"), [0.75, 0.3, 0.45], this.cp(1.43, 0.35, 2.75));
     tray.reach = 2.2;
 
     // ── açık kitap ve rahlesi ──
@@ -100,7 +101,7 @@ export class Cerrah extends Room {
     this.put(K.blob(0.7, 0.4), V(1.5, 0.01, -4.45));
     this.block(1.0, -4.8, 2.0, -4.1);
     this._buildBook();
-    const book = this.thing('book', 'Rahledeki cerrahi kitabı', [0.8, 0.45, 0.55], BOOK_AT.clone());
+    const book = this.thing('book', _t("Rahledeki cerrahi kitabı"), [0.8, 0.45, 0.55], BOOK_AT.clone());
     book.reach = 2.3;
     book.stand = this.worldPt(V(1.5, 0, -3.45));
     this.bookThing = book;
@@ -124,7 +125,7 @@ export class Cerrah extends Room {
     this.add(this.hand);
     this.handItems = {};
     for (const L of LEAVES) {
-      const t = this.thing('hand_leaf', L.title, [0.1, 0.13, 0.004], V(0, 0, 0), 'Seç');
+      const t = this.thing('hand_leaf', L.title, [0.1, 0.13, 0.004], V(0, 0, 0), _t("Seç"));
       t.part = true;
       t.data = { leaf: L.id };
       t.removeFromParent();
@@ -179,7 +180,7 @@ export class Cerrah extends Room {
       ov.visible = false;
       half.add(ov);
       // dokunulacak sayfa
-      const t = this.thing('page', 'Sayfa', [pw, ph, 0.01], V(0, 0, 0), 'Yerleştir');
+      const t = this.thing('page', _t("Sayfa"), [pw, ph, 0.01], V(0, 0, 0), _t("Yerleştir"));
       t.part = true;
       t.data = { side };
       t.removeFromParent();
@@ -204,7 +205,7 @@ export class Cerrah extends Room {
       h.ov.visible = !!leaf;
       if (leaf) { h.ov.material.map = this.leafTex[leaf]; h.ov.material.needsUpdate = true; }
     }
-    if (this.spreadLabel) this.spreadLabel.textContent = this.spread === 0 ? 'Sayfa 1–2' : 'Sayfa 3–4';
+    if (this.spreadLabel) this.spreadLabel.textContent = this.spread === 0 ? _t("Sayfa 1–2") : _t("Sayfa 3–4");
   }
 
   _leaf(id) { return LEAVES.find((L) => L.id === id); }
@@ -217,7 +218,7 @@ export class Cerrah extends Room {
   /** Yaprağın büyük görünümü (pencere içinde). */
   _showLeaf(ui, id, text) {
     const v = el('div');
-    const img = el('img', '', null, { src: this._leafUrl(id), alt: 'Çizimli yaprak' });
+    const img = el('img', '', null, { src: this._leafUrl(id), alt: _t("Çizimli yaprak") });
     img.style.cssText = 'display:block;margin:0 auto 10px;max-width:100%;max-height:52vh;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45)';
     v.appendChild(img);
     if (text) v.appendChild(el('p', '', text));
@@ -231,7 +232,7 @@ export class Cerrah extends Room {
     const L = this._leaf(id);
     if (show) {
       ui.give(id, L.title, 'leaf', this.rid);
-      this._showLeaf(ui, id, 'Bir kadın cerrah, kadın bir hastanın yanında; elinde bir alet var. Yaprak, rahledeki kitaptan çıkmış olmalı.');
+      this._showLeaf(ui, id, _t("Bir kadın cerrah, kadın bir hastanın yanında; elinde bir alet var. Yaprak, rahledeki kitaptan çıkmış olmalı."));
     } else run.addItem(id, L.title, 'leaf', this.rid);
     if (this.focusing) this._layoutHand(true);
     this.changed();
@@ -248,13 +249,13 @@ export class Cerrah extends Room {
         if (!this.taken.has(id)) {
           sfx.play('paper');
           this._takeLeaf(id, ui, true);
-        } else if (t.key === 'bed') ui.toast('Keten örtünün altında başka bir şey yok.');
-        else if (t.key === 'cabinet') ui.toast('Raflarda ilaç kavanozları duruyor.');
-        else ui.toast('Paravanın ardında başka bir şey yok.');
+        } else if (t.key === 'bed') ui.toast(_t("Keten örtünün altında başka bir şey yok."));
+        else if (t.key === 'cabinet') ui.toast(_t("Raflarda ilaç kavanozları duruyor."));
+        else ui.toast(_t("Paravanın ardında başka bir şey yok."));
         break;
       }
       case 'tray':
-        ui.toast('Tepside ince uzun aletler var: çengeller, kaşık uçlu spatulalar, kıskaçlar.', 4);
+        ui.toast(_t("Tepside ince uzun aletler var: çengeller, kaşık uçlu spatulalar, kıskaçlar."), 4);
         break;
       case 'book': this._openBook(ui); break;
       default: break;
@@ -292,7 +293,7 @@ export class Cerrah extends Room {
     const prev = button('‹', 'btn secondary', () => this._turn(-1));
     const next = button('›', 'btn secondary', () => this._turn(1));
     for (const b of [prev, next]) b.style.cssText = 'min-width:54px;font-size:26px;line-height:1;padding:8px 14px';
-    this.spreadLabel = el('span', '', this.spread === 0 ? 'Sayfa 1–2' : 'Sayfa 3–4');
+    this.spreadLabel = el('span', '', this.spread === 0 ? _t("Sayfa 1–2") : _t("Sayfa 3–4"));
     this.spreadLabel.style.cssText = 'color:#f4d58d;font-weight:800;min-width:96px;text-align:center';
     panel.append(prev, this.spreadLabel, next);
     this.focusing = true;
@@ -301,9 +302,9 @@ export class Cerrah extends Room {
       onTap: (t) => this._tap(t, ui),
       onExit: () => { this.focusing = false; this.hand.visible = false; this.sel = null; },
     });
-    if (this.solved) ui.toast('Üç çizim de yerinde.', 3);
-    else if (this._inHand().length) ui.toast('Bir yaprak seç, sonra ait olduğu sayfaya dokun.', 4);
-    else ui.toast('Sayfaların kenarında aletler çizili, çerçeveler boş. Kayıp yaprakları bul.', 4.5);
+    if (this.solved) ui.toast(_t("Üç çizim de yerinde."), 3);
+    else if (this._inHand().length) ui.toast(_t("Bir yaprak seç, sonra ait olduğu sayfaya dokun."), 4);
+    else ui.toast(_t("Sayfaların kenarında aletler çizili, çerçeveler boş. Kayıp yaprakları bul."), 4.5);
   }
 
   /** Eldeki yaprakları ekranın alt kısmına dizer (kameraya göre). */
@@ -348,7 +349,7 @@ export class Cerrah extends Room {
   _tap(t, ui) {
     if (t.key === 'hand_leaf') {
       const id = t.data.leaf;
-      if (this.sel === id) { this._showLeaf(ui, id, 'Yaprağı yerleştirmek için kitaptaki bir sayfaya dokun.'); return; }
+      if (this.sel === id) { this._showLeaf(ui, id, _t("Yaprağı yerleştirmek için kitaptaki bir sayfaya dokun.")); return; }
       this.sel = id;
       sfx.play('tap');
       this._layoutHand();
@@ -356,17 +357,17 @@ export class Cerrah extends Room {
     }
     if (t.key !== 'page') return;
     const page = this.spread * 2 + t.data.side;
-    if (page > 2) { ui.toast('Bu sayfada çizim çerçevesi yok.'); return; }
-    if (this.placed[page]) { ui.toast('Bu sayfanın çerçevesi dolu.'); return; }
+    if (page > 2) { ui.toast(_t("Bu sayfada çizim çerçevesi yok.")); return; }
+    if (this.placed[page]) { ui.toast(_t("Bu sayfanın çerçevesi dolu.")); return; }
     if (this.solved) return;
     if (!this.sel) {
-      ui.toast(this._inHand().length ? 'Önce aşağıdan bir yaprak seç.' : 'Bu çerçevenin yaprağı henüz elinde değil.');
+      ui.toast(this._inHand().length ? _t("Önce aşağıdan bir yaprak seç.") : _t("Bu çerçevenin yaprağı henüz elinde değil."));
       return;
     }
     const L = this._leaf(this.sel);
     this.sel = null;
     if (L.page !== page) {
-      ui.wrong('Yaprak bu sayfaya uymadı');
+      ui.wrong(_t("Yaprak bu sayfaya uymadı"));
       this._layoutHand();
       return;
     }
@@ -374,11 +375,11 @@ export class Cerrah extends Room {
     if (this.placed.every(Boolean)) {
       this._finish();
       sfx.play('ok');
-      ui.toast('Üç çizim de yerine oturdu. İç kapının kilidinde bir şey tık etti.', 4);
+      ui.toast(_t("Üç çizim de yerine oturdu. İç kapının kilidinde bir şey tık etti."), 4);
       setTimeout(() => { if (this.focusing && ui.inFocus()) ui.unfocus(); }, 1600);
     } else {
       sfx.play('paper', 1.1);
-      ui.toast(`${CAPTIONS[page]} yerine oturdu.`);
+      ui.toast(_t("{v0} yerine oturdu.", { v0: CAPTIONS[page] }));
     }
   }
 
@@ -434,13 +435,13 @@ export class Cerrah extends Room {
     switch (this.step()) {
       case 'leaves':
         for (const L of LEAVES) this._takeLeaf(L.id, ui, false);
-        ui.toast('Üç yaprak toplandı: yataktaki örtünün altında, ilaç dolabında ve paravanın ardındaydılar.', 4);
+        ui.toast(_t("Üç yaprak toplandı: yataktaki örtünün altında, ilaç dolabında ve paravanın ardındaydılar."), 4);
         break;
       case 'book':
         for (const L of LEAVES) if (!this.placed[L.page]) this._place(L.id, L.page);
         this._finish();
         if (ui.inFocus()) ui.unfocus();
-        ui.toast('Yapraklar yerleşti: çengelli birinci, kaşık uçlu ikinci, kıskaçlı üçüncü sayfaya.', 4);
+        ui.toast(_t("Yapraklar yerleşti: çengelli birinci, kaşık uçlu ikinci, kıskaçlı üçüncü sayfaya."), 4);
         break;
       default: break;
     }

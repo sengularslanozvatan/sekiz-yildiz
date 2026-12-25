@@ -9,19 +9,20 @@ import { Room } from '../world/room.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
 import { el, button } from '../ui/dom.js';
+import { t as _t, lang } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ANSWER = [5, 7];                      // Geometri, Cebir
-const DIAL_NAMES = ['Geometri', 'Cebir'];
+const DIAL_NAMES = [_t("Geometri"), _t("Cebir")];
 const KEY_ID = 'key_lubna';
 const SHEETS = {
   geo: {
-    item: 'sheet_geo', title: 'Geometri problemi',
-    text: 'Bir dik üçgenin dik kenarları 3 ve 4 birimdir. Dik açının karşısındaki kenar (soru işaretli kenar) kaç birimdir?',
+    item: 'sheet_geo', title: _t("Geometri problemi"), paper: _t('Geometri kâğıdı'),
+    text: _t("Bir dik üçgenin dik kenarları 3 ve 4 birimdir. Dik açının karşısındaki kenar (soru işaretli kenar) kaç birimdir?"),
   },
   alg: {
-    item: 'sheet_alg', title: 'Cebir problemi',
-    text: 'Bir sayının üç katına dört eklersen yirmi beş olur. Sayı kaçtır?',
+    item: 'sheet_alg', title: _t("Cebir problemi"), paper: _t('Cebir kâğıdı'),
+    text: _t("Bir sayının üç katına dört eklersen yirmi beş olur. Sayı kaçtır?"),
   },
 };
 const INK = '#33210f', PAPER = '#efe0bd';
@@ -58,7 +59,7 @@ function drawGeoSheet(g, w, h) {
   g.fillStyle = INK;
   g.font = '700 34px "El Messiri", serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('GEOMETRİ', w / 2, 44);
+  g.fillText(_t("GEOMETRİ"), w / 2, 44);
   g.fillRect(w * 0.3, 70, w * 0.4, 2);
   drawTriangle(g, w * 0.2, h - 64, (w * 0.62) / 4, INK, 5, '700 40px "El Messiri", serif');
 }
@@ -69,7 +70,7 @@ function drawAlgSheet(g, w, h) {
   g.fillStyle = INK; g.strokeStyle = INK;
   g.font = '700 34px "El Messiri", serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('CEBİR', w / 2, 44);
+  g.fillText(_t("CEBİR"), w / 2, 44);
   g.fillRect(w * 0.3, 70, w * 0.4, 2);
   const cx = w / 2, top = 118, arm = w * 0.29, pw = w * 0.2;
   g.lineWidth = 5;
@@ -100,7 +101,7 @@ function drawAlgSheet(g, w, h) {
   g.font = '700 40px "El Messiri", serif';
   g.fillText('25', cx + arm, panY - 24);
   g.font = '600 22px Nunito, sans-serif';
-  g.fillText('□ : bilinmeyen sayı     ● : 1', cx, h - 22);
+  g.fillText(_t("□ : bilinmeyen sayı     ● : 1"), cx, h - 22);
 }
 
 function drawSlate(g, w, h, both) {
@@ -110,11 +111,11 @@ function drawSlate(g, w, h, both) {
   g.fillStyle = chalk; g.strokeStyle = chalk;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '700 34px "El Messiri", serif';
-  g.fillText('Geometri', w / 2, 40);
+  g.fillText(_t("Geometri"), w / 2, 40);
   drawTriangle(g, w * 0.26, h * 0.48, (w * 0.46) / 4, chalk, 4, '700 34px "El Messiri", serif');
   g.fillRect(w * 0.12, h * 0.56, w * 0.76, 3);
   g.font = '700 34px "El Messiri", serif';
-  g.fillText('Cebir', w / 2, h * 0.64);
+  g.fillText(_t("Cebir"), w / 2, h * 0.64);
   g.font = '700 40px "El Messiri", serif';
   g.fillText('3 × □ + 4 = 25', w / 2, h * 0.77);
   g.fillText('□ = ?', w / 2, h * 0.89);
@@ -164,9 +165,9 @@ export class Lubna extends Room {
     this.blockC(2.4, 0.75, 2.98, 1.42);       // taş tablası
     this.blockC(2.25, 0.3, 3.6, 0.78);        // arka kitaplık
     // modeldeki kitaplıklar: bakılabilir, ama kâğıt onlarda değil
-    const back = this.thing('shelf', 'Kitaplık', [1.25, 1.9, 0.4], this.cp(2.92, 1.4, 0.55));
+    const back = this.thing('shelf', _t("Kitaplık"), [1.25, 1.9, 0.4], this.cp(2.92, 1.4, 0.55));
     back.reach = 2.4;
-    const left = this.thing('shelf', 'Kitaplık', [0.4, 1.8, 1.4], this.cp(0.7, 1.3, 2.78));
+    const left = this.thing('shelf', _t("Kitaplık"), [0.4, 1.8, 1.4], this.cp(0.7, 1.3, 2.78));
     left.reach = 2.4;
     this._buildBookcase();
     this._buildSlate();
@@ -180,7 +181,7 @@ export class Lubna extends Room {
     this.put(K.model('bookcase', [1.3, 2.25, 0.42]), at.clone(), -90);
     this.put(K.blob(0.75, 0.4), V(2.4, 0.006, -1.55));
     this.block(2.22, -2.23, 2.7, -0.87);
-    const shelf = this.thing('bookcase', 'Kitaplık', [0.42, 2.0, 1.25], V(2.46, 1.1, -1.55));
+    const shelf = this.thing('bookcase', _t("Kitaplık"), [0.42, 2.0, 1.25], V(2.46, 1.1, -1.55));
     shelf.reach = 2.4;
     shelf.stand = this.worldPt(V(1.45, 0, -1.55));
     // rafta, kitapların yanında duran kâğıt
@@ -192,7 +193,7 @@ export class Lubna extends Room {
     paper.rotation.x = -0.14;                 // arkasına hafifçe yaslanmış
     node.add(paper);
     this.geoNode = this.put(node, V(2.45, 1.365, -1.55), -84);   // rafın boş ucunda, kitaplara değmeden
-    const t = this.thing('sheet', 'Kâğıt', [0.2, 0.3, 0.26], V(2.42, 1.5, -1.55), 'Al');
+    const t = this.thing('sheet', _t("Kâğıt"), [0.2, 0.3, 0.26], V(2.42, 1.5, -1.55), _t("Al"));
     t.data = { id: 'geo' };
     t.reach = 2.2;
     t.stand = this.worldPt(V(1.5, 0, -1.55));
@@ -215,7 +216,7 @@ export class Lubna extends Room {
     this.chalk.position.set(0, 1.2, 0.0);
     this.chalk.rotation.x = -0.11;
     this.slateRoot.add(this.chalk);
-    const slate = this.thing('slate', 'Yazı tahtası', [0.75, 0.95, 0.16], this._rel(V(0, 1.2, 0.06)));
+    const slate = this.thing('slate', _t("Yazı tahtası"), [0.75, 0.95, 0.16], this._rel(V(0, 1.2, 0.06)));
     slate.rotation.y = THREE.MathUtils.degToRad(yaw);
     slate.reach = 2.4;
     this.slateThing = slate;
@@ -229,7 +230,7 @@ export class Lubna extends Room {
     node.add(paper, pin);
     node.rotation.z = 0.05;
     this.algNode = this.put(node, V(2.688, 1.4, -3.45), -90);
-    const t = this.thing('sheet', 'Kâğıt', [0.1, 0.34, 0.3], V(2.65, 1.4, -3.45), 'Al');
+    const t = this.thing('sheet', _t("Kâğıt"), [0.1, 0.34, 0.3], V(2.65, 1.4, -3.45), _t("Al"));
     t.data = { id: 'alg' };
     t.reach = 2.2;
     t.stand = this.worldPt(V(1.9, 0, -3.45));
@@ -311,17 +312,17 @@ export class Lubna extends Room {
       mark.rotation.z = Math.PI;
       mark.position.set(x, dy + R + 0.018, dz + 0.004);
       root.add(mark);
-      const lbl = K.label(DIAL_NAMES[k].toLocaleUpperCase('tr'), 0.18, { size: 44, lineH: 0.026, color: '#24160a', maxLines: 1, pad: 2 });
+      const lbl = K.label(DIAL_NAMES[k].toLocaleUpperCase(lang()), 0.18, { size: 44, lineH: 0.026, color: '#24160a', maxLines: 1, pad: 2 });
       lbl.position.set(x, dy - R - 0.034, dz + 0.002);
       root.add(lbl);
-      const t = this.thing('dial', `${DIAL_NAMES[k]} kadranı`, [0.15, 0.15, 0.05], at.clone().add(V(x, dy, dz + 0.01)), 'Çevir');
+      const t = this.thing('dial', _t("{v0} kadranı", { v0: DIAL_NAMES[k] }), [0.15, 0.15, 0.05], at.clone().add(V(x, dy, dz + 0.01)), _t("Çevir"));
       t.part = true;
       t.data = { dial: k };
       this.dialThings.push(t);
     });
     this.light(at.clone().add(V(0.3, 1.5, 0.9)), 0xffc890, 0.8, 3.2);
     this.block(at.x - W / 2 - 0.03, at.z - D / 2 - 0.03, at.x + W / 2 + 0.03, at.z + D / 2 + 0.03);
-    const chest = this.thing('chest', 'Kilitli sandık', [W, H + 0.1, D], at.clone().add(V(0, H / 2, 0)));
+    const chest = this.thing('chest', _t("Kilitli sandık"), [W, H + 0.1, D], at.clone().add(V(0, H / 2, 0)));
     chest.reach = 2.2;
     chest.stand = this.worldPt(V(at.x, 0, at.z + 1.0));
     this.chestThing = chest;
@@ -333,7 +334,7 @@ export class Lubna extends Room {
     this.keyNode.position.set(0.02, T + 0.13, -0.02);
     this.keyNode.rotation.set(-Math.PI / 2, 0, 0.5);
     root.add(this.keyNode);
-    const kt = this.thing('key', 'Pirinç anahtar', [0.3, 0.16, 0.3], at.clone().add(V(0.02, T + 0.15, -0.04)), 'Al');
+    const kt = this.thing('key', _t("Pirinç anahtar"), [0.3, 0.16, 0.3], at.clone().add(V(0.02, T + 0.15, -0.04)), _t("Al"));
     kt.reach = 2.0;
     kt.stand = chest.stand;
     kt.setEnabled(false);
@@ -367,11 +368,11 @@ export class Lubna extends Room {
   use(t, ui) {
     switch (t.key) {
       case 'shelf':
-        ui.toast('Ciltler ve tomarlar. Aralarında gevşek bir kâğıt yok.');
+        ui.toast(_t("Ciltler ve tomarlar. Aralarında gevşek bir kâğıt yok."));
         break;
       case 'bookcase':
-        if (this.found.geo) ui.toast('Kitaplıkta ciltler duruyor.');
-        else ui.toast('Ciltlerin arasından bir kâğıdın ucu görünüyor.', 3);
+        if (this.found.geo) ui.toast(_t("Kitaplıkta ciltler duruyor."));
+        else ui.toast(_t("Ciltlerin arasından bir kâğıdın ucu görünüyor."), 3);
         break;
       case 'sheet': this._takeSheet(t.data.id, ui); break;
       case 'slate': this._useSlate(ui); break;
@@ -383,19 +384,19 @@ export class Lubna extends Room {
 
   _useSlate(ui) {
     if (this.found.geo && this.found.alg) { this._showSheets(ui, ['geo', 'alg']); return; }
-    if (this.found.alg) ui.toast('Tahta boş. Arkasındaki kâğıdı aldın.');
-    else ui.toast('Tahta silinmiş; yalnızca tebeşir izleri kalmış.', 3);
+    if (this.found.alg) ui.toast(_t("Tahta boş; yanındaki duvardaki kâğıdı aldın."));
+    else ui.toast(_t("Tahta silinmiş; yalnızca tebeşir izleri kalmış."), 3);
   }
 
   _takeSheet(id, ui) {
     if (this.found[id]) return;
     this._markSheet(id);
     const s = SHEETS[id];
-    ui.give(s.item, s.title.replace(' problemi', ' kâğıdı'), 'scroll', this.rid);
+    ui.give(s.item, s.paper, 'scroll', this.rid);
     sfx.play('paper');
     this._showSheets(ui, [id], () => {
-      if (this.found.geo && this.found.alg) ui.toast('İki problem de tahtaya yazıldı. Yanıtlar sandığın kadranlarına.', 4);
-      else ui.toast('Bir kâğıt daha olmalı.', 3);
+      if (this.found.geo && this.found.alg) ui.toast(_t("İki problem de tahtaya yazıldı. Yanıtlar sandığın kadranlarına."), 4);
+      else ui.toast(_t("Bir kâğıt daha olmalı."), 3);
     });
   }
 
@@ -425,24 +426,24 @@ export class Lubna extends Room {
       p.style.marginBottom = '12px';
       v.appendChild(p);
     }
-    ui.info(ids.length > 1 ? 'Problemler' : SHEETS[ids[0]].title, v, onClose);
+    ui.info(ids.length > 1 ? _t("Problemler") : SHEETS[ids[0]].title, v, onClose);
   }
 
   _useChest(ui) {
     if (this.chestOpen) {
-      ui.toast(this.keyTaken ? 'Sandık boş.' : 'Sandık açık; içinde bir anahtar var.');
+      ui.toast(this.keyTaken ? _t("Sandık boş.") : _t("Sandık açık; içinde bir anahtar var."));
       return;
     }
     const readout = el('div', 'note');
-    const update = () => { readout.textContent = `Geometri: ${this.dials[0]}   ·   Cebir: ${this.dials[1]}`; };
+    const update = () => { readout.textContent = _t("Geometri: {v0}   ·   Cebir: {v1}", { v0: this.dials[0], v1: this.dials[1] }); };
     update();
     this._readout = update;
     const panel = el('div', 'lock-panel');
     panel.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
     panel.appendChild(readout);
-    panel.appendChild(button('Kilidi aç', 'btn primary', () => this._tryOpen(ui)));
+    panel.appendChild(button(_t("Kilidi aç"), 'btn primary', () => this._tryOpen(ui)));
     if (this.found.geo || this.found.alg) {
-      panel.appendChild(button('Kâğıtlar', 'btn secondary', () => this._showSheets(ui, ['geo', 'alg'].filter((k) => this.found[k]))));
+      panel.appendChild(button(_t("Kâğıtlar"), 'btn secondary', () => this._showSheets(ui, ['geo', 'alg'].filter((k) => this.found[k]))));
     }
     const r = this.chestRoot;
     ui.focus({
@@ -452,7 +453,7 @@ export class Lubna extends Room {
       onTap: (part) => this._tapDial(part),
       onExit: () => { this._readout = null; },
     });
-    ui.toast('Kadranlara dokununca bir rakam ilerler.', 2.6);
+    ui.toast(_t("Kadranlara dokununca bir rakam ilerler."), 2.6);
   }
 
   _tapDial(part) {
@@ -471,18 +472,18 @@ export class Lubna extends Room {
     if (this.busy || this.chestOpen) return;
     if (this.dials[0] === ANSWER[0] && this.dials[1] === ANSWER[1]) {
       this._openChest(true);
-      ui.toast('Kilit açıldı. Sandığın içinde bir anahtar var.', 3.5);
+      ui.toast(_t("Kilit açıldı. Sandığın içinde bir anahtar var."), 3.5);
       this.busy = true;
       setTimeout(() => { this.busy = false; if (ui.inFocus()) ui.unfocus(); }, 1700);
     } else {
       sfx.play('clunk', 0.7);
-      ui.wrong('Kilit açılmadı');
+      ui.wrong(_t("Kilit açılmadı"));
     }
   }
 
   _openChest(animate) {
     this.chestOpen = true;
-    this.chestThing.title = 'Sandık';
+    this.chestThing.title = _t("Sandık");
     this.chestThing.setEnabled(this.keyTaken);
     this.keyThing.setEnabled(!this.keyTaken);
     this.keyNode.visible = !this.keyTaken;
@@ -498,7 +499,7 @@ export class Lubna extends Room {
   _takeKey(ui) {
     if (this.keyTaken) return;
     this._markKeyTaken();
-    ui.give(KEY_ID, 'Pirinç anahtar', 'key', this.rid);
+    ui.give(KEY_ID, _t("Pirinç anahtar"), 'key', this.rid);
   }
 
   _markKeyTaken() {
@@ -513,15 +514,15 @@ export class Lubna extends Room {
   useInner(ui) {
     if (this.keyUsed) return false;
     if (!run.hasItem(KEY_ID)) {
-      ui.toast(this.chestOpen ? 'İç kapı kilitli. Sandıktaki anahtarı al.' : 'İç kapı kilitli. Anahtarı bu odada bir yerde.', 3.5);
+      ui.toast(this.chestOpen ? _t("İç kapı kilitli. Sandıktaki anahtarı al.") : _t("İç kapı kilitli. Anahtarı bu odada bir yerde."), 3.5);
       return true;
     }
     this._useKey();
     sfx.play('unlock');
     if (this.recordsLeft() > 0) {
       const bolts = this.world.text('door_bolts').replace('%d', this.read.length).replace('%d', this.data.records.length);
-      ui.toast('Anahtar kilidi çevirdi. ' + bolts, 4);
-    } else ui.toast('Anahtar kilidi çevirdi.');
+      ui.toast(_t("Anahtar kilidi çevirdi. ") + bolts, 4);
+    } else ui.toast(_t("Anahtar kilidi çevirdi."));
     return true;
   }
 
@@ -552,7 +553,7 @@ export class Lubna extends Room {
         for (const id of ['geo', 'alg']) {
           if (this.found[id]) continue;
           this._markSheet(id);
-          run.addItem(SHEETS[id].item, SHEETS[id].title.replace(' problemi', ' kâğıdı'), 'scroll', this.rid);
+          run.addItem(SHEETS[id].item, SHEETS[id].paper, 'scroll', this.rid);
         }
         this._showSheets(ui, ['geo', 'alg']);
         break;
@@ -561,12 +562,12 @@ export class Lubna extends Room {
         this._showDials();
         if (ui.inFocus()) ui.unfocus();
         this._openChest(true);
-        ui.toast('Geometri 5, Cebir 7: sandık açıldı.', 3.5);
+        ui.toast(_t("Geometri 5, Cebir 7: sandık açıldı."), 3.5);
         break;
       case 'key':
         if (!this.keyTaken) this._markKeyTaken();
         this._useKey();
-        ui.toast('Anahtar iç kapının kilidini çevirdi.', 3.5);
+        ui.toast(_t("Anahtar iç kapının kilidini çevirdi."), 3.5);
         break;
       default: break;
     }

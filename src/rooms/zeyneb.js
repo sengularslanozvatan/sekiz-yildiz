@@ -8,6 +8,7 @@ import { Room } from '../world/room.js';
 import { Thing } from '../core/thing.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
+import { t as _t } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ANSWER = [1, 1];            // işaret atlasında: satır (gözbebeği: yıldız), sütun (üç çizgi)
@@ -45,7 +46,7 @@ export class Zeyneb extends Room {
     this.put(K.model('couch', [0.82, 0.72, 2.0]), V(2.15, 0, -4.05), 0);
     this.put(K.blob(1.0, 0.45), V(2.15, 0.006, -4.05));
     this.block(1.72, -5.05, 2.58, -3.05);
-    const couch = this.thing('couch', 'Muayene sediri', [0.9, 0.7, 2.0], V(2.15, 0.4, -4.05), 'Uzan');
+    const couch = this.thing('couch', _t("Muayene sediri"), [0.9, 0.7, 2.0], V(2.15, 0.4, -4.05), _t("Uzan"));
     couch.reach = 2.4;
     this.eyePoint = V(2.15, 0.95, -4.62);                  // uzanınca gözün yeri (oda ekseni)
     this.lookDir = V(-0.18, 1.0, 0.52).normalize();        // işaretin tam görüldüğü bakış yönü
@@ -155,7 +156,7 @@ export class Zeyneb extends Room {
         const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.19), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.05 }));
         mark.position.set(0, 0.15, 0.123);
         jar.add(mark);
-        const t = new Thing('jar', 'Kavanoz', [0.26, 0.34, 0.26], 'Aç');
+        const t = new Thing('jar', _t("Kavanoz"), [0.26, 0.34, 0.26], _t("Aç"));
         t.position.y = 0.16;
         t.area = this.index;
         t.part = true;
@@ -165,7 +166,7 @@ export class Zeyneb extends Room {
         this.jars[cell] = { node: jar, lid, thing: t };
       }
     }
-    const cab = this.thing('cabinet', 'İlaç dolabı', [1.24, 1.24, 0.4], V(1.75, 1.44, -0.22));
+    const cab = this.thing('cabinet', _t("İlaç dolabı"), [1.24, 1.24, 0.4], V(1.75, 1.44, -0.22));
     cab.reach = 2.4;
     cab.stand = this.worldPt(V(1.75, 0, -1.4));
   }
@@ -181,12 +182,12 @@ export class Zeyneb extends Room {
     switch (t.key) {
       case 'couch': this._lieDown(ui); break;
       case 'cabinet': {
-        if (this.keyFound) { ui.toast('Dolaptaki anahtarı zaten aldın.'); return; }
+        if (this.keyFound) { ui.toast(_t("Dolaptaki anahtarı zaten aldın.")); return; }
         this.cabinet.updateMatrixWorld(true);
         const pos = this.cabinet.localToWorld(V(0, 0.66, 1.75));
         const look = this.cabinet.localToWorld(V(0, 0.62, 0));
         ui.focus({ pos, look, onTap: (part) => this._tapJar(part, ui) });
-        ui.toast('Doğru kavanoza dokun. Yanlış kavanoz 10 saniye götürür.', 3.0);
+        ui.toast(_t("Doğru kavanoza dokun. Yanlış kavanoz 10 saniye götürür."), 3.0);
         break;
       }
       default: break;
@@ -199,7 +200,7 @@ export class Zeyneb extends Room {
       this.keyUsed = true;
       run.removeItem('key_zeyneb');
       sfx.play('unlock');
-      ui.toast('Anahtar kilidi çevirdi.');
+      ui.toast(_t("Anahtar kilidi çevirdi."));
       this.setSolved();
       if (this.recordsLeft() > 0) {
         const bolts = this.world.text('door_bolts').replace('%d', this.read.length).replace('%d', this.data.records.length);
@@ -207,7 +208,7 @@ export class Zeyneb extends Room {
       }
       return true;
     }
-    ui.toast('İç kapı kilitli. Anahtarı bu odada bir yerde.');
+    ui.toast(_t("İç kapı kilitli. Anahtarı bu odada bir yerde."));
     return true;
   }
 
@@ -218,7 +219,7 @@ export class Zeyneb extends Room {
     const eye = this.worldPt(this.eyePoint);
     const dir = V(0.1, 0.55, 1.0).normalize().transformDirection(this.matrixWorld);
     ui.focus({ pos: eye, look: eye.clone().add(dir), free: true, onExit: () => { this.lying = false; } });
-    ui.toast('Sedire uzandın. Etrafına bakmak için parmağını kaydır.', 3.5);
+    ui.toast(_t("Sedire uzandın. Etrafına bakmak için parmağını kaydır."), 3.5);
   }
 
   _glowWires(animate) {
@@ -235,7 +236,7 @@ export class Zeyneb extends Room {
       this.seen = true;
       sfx.play('found', 1.2);
       this._glowWires(true);
-      this._ui?.info('Teller birleşti', 'Uzandığın yerden bakınca tavandaki teller tek bir işarete dönüştü: bir göz. Gözbebeği sekiz kollu bir yıldız; gözün üstünde üç çizgi var.');
+      this._ui?.info(_t("Teller birleşti"), _t("Uzandığın yerden bakınca tavandaki teller tek bir işarete dönüştü: bir göz. Gözbebeği sekiz kollu bir yıldız; gözün üstünde üç çizgi var."));
       this.changed();
     }
   }
@@ -248,13 +249,13 @@ export class Zeyneb extends Room {
     if (this._isAnswer(part.data.mark)) {
       this.keyFound = true;
       sfx.play('unlock', 1.3);
-      ui.give('key_zeyneb', 'Pirinç anahtar', 'key', this.rid);
-      ui.toast('Kavanozun içinde pirinç bir anahtar var.', 3.0);
+      ui.give('key_zeyneb', _t("Pirinç anahtar"), 'key', this.rid);
+      ui.toast(_t("Kavanozun içinde pirinç bir anahtar var."), 3.0);
       ui.unfocus();
       this.changed();
     } else {
       this.opened.push(cell);
-      ui.wrong('Kavanozda kurumuş otlar var, anahtar yok');
+      ui.wrong(_t("Kavanozda kurumuş otlar var, anahtar yok"));
       this.changed();
     }
   }
@@ -294,17 +295,17 @@ export class Zeyneb extends Room {
       case 'look':
         this.seen = true;
         this._glowWires(false);
-        ui.info('Teller birleşti', 'Sedirde uzanan birinin gözünden teller bir göz çizer: gözbebeği sekiz kollu yıldız, üstünde üç çizgi.');
+        ui.info(_t("Teller birleşti"), _t("Sedirde uzanan birinin gözünden teller bir göz çizer: gözbebeği sekiz kollu yıldız, üstünde üç çizgi."));
         break;
       case 'jar':
         this.keyFound = true;
-        run.addItem('key_zeyneb', 'Pirinç anahtar', 'key', this.rid);
+        run.addItem('key_zeyneb', _t("Pirinç anahtar"), 'key', this.rid);
         this._liftLid(this._answerCell(), false);
         if (ui.inFocus()) ui.unfocus();
-        ui.toast('Anahtar, gözbebeği yıldız ve üstünde üç çizgi olan kavanozdaydı.', 3.5);
+        ui.toast(_t("Anahtar, gözbebeği yıldız ve üstünde üç çizgi olan kavanozdaydı."), 3.5);
         break;
       case 'door':
-        if (!run.hasItem('key_zeyneb')) run.addItem('key_zeyneb', 'Pirinç anahtar', 'key', this.rid);
+        if (!run.hasItem('key_zeyneb')) run.addItem('key_zeyneb', _t("Pirinç anahtar"), 'key', this.rid);
         this.useInner(ui);
         break;
       default: break;

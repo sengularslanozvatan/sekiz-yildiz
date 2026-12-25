@@ -137,3 +137,15 @@ button { font: inherit; }
   .focus-panel .btn { min-height: 44px; padding: 6px 12px; font-size: 15px; }
   .play.focusing .toast { top: calc(64px + var(--safe-t)); }
 }
+
+/* dil seçimi ve sağdan sola (Arapça) */
+.lang-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.title .top-left { position: absolute; top: calc(14px + var(--safe-t)); left: calc(14px + var(--safe-l)); z-index: 2; }
+.btn.lang { min-height: 40px; padding: 6px 12px; font-size: 15px; }
+.btn.lang[lang="ar"] { font-family: 'El Messiri', serif; font-size: 17px; }
+.btn.lang.active { background: rgba(217,191,140,.22); border-color: #d9bf8c; color: #f3e3bf; }
+.menu .lang-row { flex-direction: column; }
+.menu .lang-row .btn.lang { min-height: 64px; font-size: 22px; }
+html[dir="rtl"] body, html[dir="rtl"] button { font-family: 'El Messiri', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, serif; }
+html[dir="rtl"] .title .top-left { left: auto; right: calc(14px + var(--safe-r)); }
+html[dir="rtl"] .title .top-right { right: auto; left: calc(14px + var(--safe-l)); }

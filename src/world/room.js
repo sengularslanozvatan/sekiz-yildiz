@@ -10,6 +10,7 @@ import * as K from '../core/kit.js';
 import { Thing } from '../core/thing.js';
 import { V2 } from '../core/nav.js';
 import { sfx } from '../core/sfx.js';
+import { t as _t } from '../i18n.js';
 
 export const W = 5.4;
 export const D = 5.2;
@@ -99,7 +100,7 @@ export class Room extends THREE.Group {
   }
 
   /** Dokunulabilir nesne. size: [x, y, z] seçim kutusu, at: oda ekseninde merkez. */
-  thing(key, title, size, at, verb = 'İncele') {
+  thing(key, title, size, at, verb = _t("İncele")) {
     const t = new Thing(key, title, size, verb);
     t.area = this.index;
     t.position.copy(at);
@@ -309,7 +310,7 @@ export class Room extends THREE.Group {
     this.doorInfo = { back, u0, u1, top, bottom, plane };
     const mid = back ? new THREE.Vector3((u0 + u1) / 2, (bottom + top) / 2, plane + 0.15) : new THREE.Vector3(plane + 0.15, (bottom + top) / 2, (u0 + u1) / 2);
     const size = back ? [u1 - u0, top - bottom, 0.3] : [0.3, top - bottom, u1 - u0];
-    this.innerThing = this.thing('inner_door', 'İç kapı', size, mid.applyMatrix4(this.cornerMatrix()), 'Aç');
+    this.innerThing = this.thing('inner_door', _t("İç kapı"), size, mid.applyMatrix4(this.cornerMatrix()), _t("Aç"));
     this.innerThing.rotation.copy(this.corner.rotation);
   }
 
@@ -349,7 +350,7 @@ export class Room extends THREE.Group {
     this.doorInfo = { back: true, u0, u1, top: h, bottom: 0, plane: 0, frame };
     const mid = new THREE.Vector3((u0 + u1) / 2, h / 2, 0.15).applyMatrix4(frame.matrix);
     const size = s.side === 'back' ? [w, h, 0.3] : [0.3, h, w];
-    this.innerThing = this.thing('inner_door', 'İç kapı', size, mid, 'Aç');
+    this.innerThing = this.thing('inner_door', _t("İç kapı"), size, mid, _t("Aç"));
   }
 
   /** Kodla yapılan kapının duvardaki boşluğunu (duvar ekseninde) wallHoles'a ekler. */
@@ -406,7 +407,7 @@ export class Room extends THREE.Group {
     this.closetLight = this.light(pedAt.clone().add(new THREE.Vector3(0, 1.0, 0)).add(back ? new THREE.Vector3(0, 0, 0.35) : new THREE.Vector3(0.35, 0, 0)).applyMatrix4(fm), 0xffc780, 0, 2.4);
     this.closetLight.base = 1.4;
     const sealCenter = pedAt.clone().add(new THREE.Vector3(0, 0.5, 0)).applyMatrix4(fm);
-    this.sealThing = this.thing('seal', this.data.seal || 'Mühür', [0.36, 0.3, 0.36], sealCenter, 'Al');
+    this.sealThing = this.thing('seal', this.data.seal || _t("Mühür"), [0.36, 0.3, 0.36], sealCenter, _t("Al"));
     this.sealThing.setEnabled(false);
     holder.visible = false;
     this.closet = holder;
@@ -435,7 +436,7 @@ export class Room extends THREE.Group {
 
   _placeRecord(i) {
     const [at, yaw] = this.recordSpot(i);
-    const t = this.thing('record', 'Kayıt tomarı', [0.36, 0.2, 0.3], at.clone().add(new THREE.Vector3(0, 0.05, 0)), 'Oku');
+    const t = this.thing('record', _t("Kayıt tomarı"), [0.36, 0.2, 0.3], at.clone().add(new THREE.Vector3(0, 0.05, 0)), _t("Oku"));
     t.data = { record: i };
     const scroll = K.model('scroll', [0.3, 0, 0]);
     scroll.position.y = -0.05;

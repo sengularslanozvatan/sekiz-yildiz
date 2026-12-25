@@ -8,15 +8,31 @@ import { Thing } from '../core/thing.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
 import { el, button } from '../ui/dom.js';
+import { t as _t, lang, rtl } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const WORD = 'HAFSA';
-const SOLUTION = ['l_h', 'l_a1', 'l_f', 'l_s', 'l_a2'];
+// Bulmaca her dilde o dilin yazısıyla kurulur: Türkçe ve İngilizcede HAFSA (5 harf), Arapçada حفصة (4 harf).
+// Harf kimlikleri ve saklandıkları yerler her dilde aynıdır; yalnızca üstlerindeki harf değişir.
+const PUZZLE = {
+  latin: {
+    word: 'HAFSA',
+    solution: ['l_h', 'l_a1', 'l_f', 'l_s', 'l_a2'],
+    letters: { l_h: 'H', l_a1: 'A', l_f: 'F', l_s: 'S', l_a2: 'A', l_l: 'L', l_e: 'E', l_y: 'Y' },
+  },
+  ar: {
+    word: 'حفصة',
+    solution: ['l_h', 'l_f', 'l_s', 'l_a2'],
+    letters: { l_h: 'ح', l_a1: 'ا', l_f: 'ف', l_s: 'ص', l_a2: 'ة', l_l: 'ل', l_e: 'ع', l_y: 'ي' },
+  },
+}[lang() === 'ar' ? 'ar' : 'latin'];
+const WORD = PUZZLE.word;
+const N = [...WORD].length;
+const SOLUTION = PUZZLE.solution;
 // harf kimliği, harf, nerede bulunur
 const LETTERS = [
-  ['l_h', 'H', 'desk'], ['l_a1', 'A', 'basket'], ['l_f', 'F', 'cushion'], ['l_s', 'S', 'window'],
-  ['l_a2', 'A', 'chest'], ['l_l', 'L', 'niche_hi'], ['l_e', 'E', 'niche_lo'], ['l_y', 'Y', 'bench'],
-];
+  ['l_h', 'desk'], ['l_a1', 'basket'], ['l_f', 'cushion'], ['l_s', 'window'],
+  ['l_a2', 'chest'], ['l_l', 'niche_hi'], ['l_e', 'niche_lo'], ['l_y', 'bench'],
+].map(([lid, where]) => [lid, PUZZLE.letters[lid], where]);
 
 export class Sifa extends Room {
   recordSpot(i) {
@@ -41,13 +57,15 @@ export class Sifa extends Room {
     slate.position.z = 0.035;
     this.board.add(slate);
     const holeMat = K.colorMat(0x523d29);
-    for (let k = 0; k < WORD.length; k++) {
+    for (let k = 0; k < N; k++) {
       const slot = new THREE.Group();
-      slot.position.set((k - 2) * 0.27, -0.04, 0.05);
+      // Arapça sağdan sola okunur: ilk yuva en sağda
+      const u = k - (N - 1) / 2;
+      slot.position.set((rtl() ? -u : u) * 0.27, -0.04, 0.05);
       this.board.add(slot);
       slot.add(K.mesh(K.box(0.2, 0.2, 0.01), holeMat));
       // yuvaya dokununca harf geri alınır (yalnızca yakın çekimde seçilir)
-      const t = new Thing('slot', 'Yuva', [0.22, 0.22, 0.1]);
+      const t = new Thing('slot', _t("Yuva"), [0.22, 0.22, 0.1]);
       t.position.z = 0.03;
       t.area = this.index;
       t.part = true;
@@ -57,10 +75,10 @@ export class Sifa extends Room {
       slot.userData.block = null;
       this.slots.push(slot);
     }
-    const line = K.label('· · · · ·', 0.8, { size: 60, lineH: 0.108, color: '#d9bf8c', pad: 0, maxLines: 1 });
+    const line = K.label(Array(N).fill('·').join(' '), 0.8, { size: 60, lineH: 0.108, color: '#d9bf8c', pad: 0, maxLines: 1 });
     line.position.set(0, 0.27, 0.05);
     this.board.add(line);
-    const boardT = this.thing('board', 'Yazı levhası', [0.2, 0.9, 1.5], V(-2.6, 1.42, -3.75));
+    const boardT = this.thing('board', _t("Yazı levhası"), [0.2, 0.9, 1.5], V(-2.6, 1.42, -3.75));
     boardT.reach = 2.4;
     boardT.stand = this.worldPt(V(-1.5, 0, -3.75));
     this.put(K.model('table', [1.3, 0.62, 0.5]), V(-2.35, 0, -2.85), 90);
@@ -73,12 +91,12 @@ export class Sifa extends Room {
     };
     for (const [lid, ch, where] of LETTERS) if (spots[where]) this._letter(lid, ch, spots[where]);
     // sandık duvar boyunca uzanır (köşe modeli döndürülmüş: köşenin x'i oda ekseninde z'dir)
-    this.thing('chest', 'Sandık', [0.5, 0.4, 0.9], this.cp(2.45, 0.5, 0.6), 'Aç').data = { letter: 'l_a2' };
+    this.thing('chest', _t("Sandık"), [0.5, 0.4, 0.9], this.cp(2.45, 0.5, 0.6), _t("Aç")).data = { letter: 'l_a2' };
   }
 
   _letter(lid, ch, at) {
     const n = this.put(this._letterBlock(ch), at);
-    const t = this.thing('letter', 'Harf kalıbı', [0.22, 0.2, 0.22], at.clone().add(V(0, 0.06, 0)), 'Al');
+    const t = this.thing('letter', _t("Harf kalıbı"), [0.22, 0.2, 0.22], at.clone().add(V(0, 0.06, 0)), _t("Al"));
     t.data = { id: lid, ch };
     this.letterNodes[lid] = [n, t];
   }
@@ -119,7 +137,7 @@ export class Sifa extends Room {
     if (this.found.includes(lid)) return;
     this.found.push(lid);
     const ch = this._letterOf(lid);
-    run.addItem(lid, `Harf kalıbı ${ch}`, 'letter:' + ch, this.rid);
+    run.addItem(lid, _t("Harf kalıbı {ch}", { ch: ch }), 'letter:' + ch, this.rid);
     this._hideLetter(lid);
     this.changed();
   }
@@ -129,14 +147,14 @@ export class Sifa extends Room {
       case 'letter':
         this._take(t.data.id);
         sfx.play('ok', 1.1);
-        ui.toast(`Harf kalıbı alındı: ${t.data.ch}  (${this.found.length}/8)`);
+        ui.toast(_t("Harf kalıbı alındı: {ch}  ({n}/8)", { ch: t.data.ch, n: this.found.length }));
         break;
       case 'chest':
         if (!this.found.includes('l_a2')) {
           this._take('l_a2');
           sfx.play('chest');
-          ui.toast(`Sandığın içinde bir harf kalıbı var: A  (${this.found.length}/8)`);
-        } else ui.toast('Sandıkta yalnızca boş parşömenler kaldı.');
+          ui.toast(_t("Sandığın içinde bir harf kalıbı var: {ch}  ({n}/8)", { ch: this._letterOf('l_a2'), n: this.found.length }));
+        } else ui.toast(_t("Sandıkta yalnızca boş parşömenler kaldı."));
         break;
       case 'board': this._openBoard(ui); break;
       default: break;
@@ -147,8 +165,8 @@ export class Sifa extends Room {
 
   /** Levha: yuvaya dokununca harf geri alınır; alttaki harflere dokununca sıradaki yuvaya konur. */
   _openBoard(ui) {
-    if (this.solved) { ui.toast('Levhada HAFSA yazıyor.'); return; }
-    if (this.found.length < 5) { ui.toast(`Levhada beş boş yuva var. Önce harf kalıplarını bul (${this.found.length}/8).`); return; }
+    if (this.solved) { ui.toast(_t("Levhada {w} yazıyor.", { w: WORD })); return; }
+    if (this.found.length < N) { ui.toast(_t("Levhada {k} boş yuva var. Önce harf kalıplarını bul ({n}/8).", { k: N, n: this.found.length })); return; }
     this.board.updateMatrixWorld(true);
     // Kamera levhanın biraz altına bakar: levha ekranın üst yarısında kalır, alttaki tepsi yuvaları örtmez.
     // dar (dikey) ekranlarda levhanın tamamı sığsın diye kamera geri çekilir
@@ -158,7 +176,7 @@ export class Sifa extends Room {
     const look = this.board.localToWorld(V(0, -0.22, 0));
     this.tray = el('div', 'sifa-tray');
     this.tray.style.width = 'min(620px, calc(100vw - 24px))';
-    const tip = el('div', 'label', 'Harflere sırayla dokun; yanlış koyduğun harfi geri almak için yuvasına dokun.');
+    const tip = el('div', 'label', _t("Harflere sırayla dokun; yanlış koyduğun harfi geri almak için yuvasına dokun."));
     tip.style.fontSize = '15px';
     this.tray.appendChild(tip);
     this.trayRow = el('div');
@@ -175,18 +193,18 @@ export class Sifa extends Room {
       if (this.placed.includes(lid)) continue;
       const b = button(this._letterOf(lid), 'btn answer', () => this._place(lid, ui));
       b.style.cssText = 'min-width:54px;min-height:54px;font-size:26px;padding:0 10px';
-      b.setAttribute('aria-label', `Harf ${this._letterOf(lid)}`);
+      b.setAttribute('aria-label', _t("Harf {lid}", { lid: this._letterOf(lid) }));
       this.trayRow.appendChild(b);
     }
   }
 
   _place(lid, ui) {
-    if (this.placed.length >= WORD.length || this.placed.includes(lid)) return;
+    if (this.placed.length >= N || this.placed.includes(lid)) return;
     this.placed.push(lid);
     this._showPlaced();
     this._fillTray(ui);
     sfx.play('clunk', 1.4);
-    if (this.placed.length === WORD.length) this._check(ui);
+    if (this.placed.length === N) this._check(ui);
   }
 
   _tapBoard(part, ui) {
@@ -222,10 +240,10 @@ export class Sifa extends Room {
       sfx.play('unlock', 1.2);
       this._removeLetters();
       ui.unfocus();
-      ui.toast('Levhada bir ad belirdi: HAFSA. İç kapının kilidi açıldı.', 3.5);
+      ui.toast(_t("Levhada bir ad belirdi: {w}. İç kapının kilidi açıldı.", { w: WORD }), 3.5);
       this.setSolved();
     } else {
-      ui.wrong('Levha bu adı kabul etmedi');
+      ui.wrong(_t("Levha bu adı kabul etmedi"));
       this.placed = [];
       this._showPlaced();
       this._fillTray(ui);
@@ -248,13 +266,13 @@ export class Sifa extends Room {
   solveStep(ui) {
     if (this.step() === 'letters') {
       for (const [lid] of LETTERS) this._take(lid);
-      ui.toast('Sekiz harf kalıbının hepsi toplandı.');
+      ui.toast(_t("Sekiz harf kalıbının hepsi toplandı."));
     } else if (this.step() === 'word') {
       this.placed = [...SOLUTION];
       this._showPlaced();
       this._removeLetters();
       if (ui.inFocus()) ui.unfocus();
-      ui.toast('Levhaya HAFSA dizildi.');
+      ui.toast(_t("Levhaya {w} dizildi.", { w: WORD }));
       this.setSolved();
     }
   }

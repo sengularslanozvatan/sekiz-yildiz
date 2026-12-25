@@ -2,11 +2,14 @@
 // Süre "yumuşak"tır: sıfırın altına inse de oyun sürer, yalnızca sonuçtaki unvan düşer.
 // İlerleme tarayıcının yerel deposunda (localStorage) saklanır; başka cihaza taşınmaz.
 
+import { t as _t, lang } from '../i18n.js';
+
 export const TOTAL_SECONDS = 25 * 60;
 export const HINT_COST = 30;
 export const SOLVE_COST = 60;
 export const WRONG_COST = 10;
-const KEY = 'sekiz-yildiz-kayit';
+// her dilin kaydı ayrı: envanterdeki adlar kaydedildiği dilde saklanıyor
+const KEY = 'sekiz-yildiz-kayit' + (lang() === 'tr' ? '' : '-' + lang());
 const BEST = 'sekiz-yildiz-en-iyi';
 
 function readJson(key) {
@@ -108,10 +111,10 @@ class Run {
 }
 
 export function rankFor(r) {
-  if (!r.inTime) return 'Gecikmeli Kaçış';
-  if (r.left >= 7 * 60 && r.hints === 0) return 'Kusursuz Kaçış';
-  if (r.left >= 3.5 * 60 && r.hints <= 3) return 'Usta Çözücü';
-  return 'Başarılı Kaçış';
+  if (!r.inTime) return _t("Gecikmeli Kaçış");
+  if (r.left >= 7 * 60 && r.hints === 0) return _t("Kusursuz Kaçış");
+  if (r.left >= 3.5 * 60 && r.hints <= 3) return _t("Usta Çözücü");
+  return _t("Başarılı Kaçış");
 }
 
 export function clock(seconds) {

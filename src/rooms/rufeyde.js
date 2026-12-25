@@ -7,15 +7,16 @@ import * as K from '../core/kit.js';
 import { Room } from '../world/room.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
+import { t as _t } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SUPPLIES = [
-  ['sup_water', 'Su tası', 'drop'],
-  ['sup_salve', 'Merhem kabı', 'jar'],
-  ['sup_bandage', 'Sargı bezi', 'bandage'],
-  ['sup_blanket', 'Örtü', 'blanket'],
+  ['sup_water', _t("Su tası"), 'drop'],
+  ['sup_salve', _t("Merhem kabı"), 'jar'],
+  ['sup_bandage', _t("Sargı bezi"), 'bandage'],
+  ['sup_blanket', _t("Örtü"), 'blanket'],
 ];
-const TAGS = ["Sa'd bin Muâz", 'Seyfüddevle', 'II. Hakem'];
+const TAGS = [_t("Sa'd bin Muâz"), _t("Seyfüddevle"), _t("II. Hakem")];
 
 export class Rufeyde extends Room {
   recordSpot(i) {
@@ -40,7 +41,7 @@ export class Rufeyde extends Room {
     this.put(K.model('cot', [0.9, 0.62, 1.95]), V(2.08, 0, -3.3));
     this.put(K.blob(1.0, 0.45), V(2.08, 0.006, -3.3));
     this.block(1.62, -4.3, 2.55, -2.3);
-    const cot = this.thing('cot', 'Bakım yatağı', [0.95, 0.7, 1.9], V(2.08, 0.4, -3.3));
+    const cot = this.thing('cot', _t("Bakım yatağı"), [0.95, 0.7, 1.9], V(2.08, 0.4, -3.3));
     cot.reach = 2.4;
     // başucundaki askı ve isim levhası yeri
     const wood = K.mat('wood_dark', 2);
@@ -50,7 +51,7 @@ export class Rufeyde extends Room {
     this.tagNode.visible = false;
     // isim levhaları (sağ duvarda)
     TAGS.forEach((name, k) => this.put(this._tagBoard(name), V(2.66, 1.55, -2.56 + k * 0.42), -90));   // üçü de bezin bu yanında
-    const tags = this.thing('tags', 'İsim levhaları', [0.2, 0.4, 1.3], V(2.6, 1.5, -2.14));
+    const tags = this.thing('tags', _t("İsim levhaları"), [0.2, 0.4, 1.3], V(2.6, 1.5, -2.14));
     tags.reach = 2.2;
     // gerili bez ve arkasındaki kandil
     for (const x of [0.85, 2.55]) {
@@ -67,7 +68,7 @@ export class Rufeyde extends Room {
     this.block(0.85, -1.33, 2.55, -1.23);
     this.marksMat = K.unlit(0xffffff, this.world.assets.image('care_marks'), { opacity: 0 });
     this.put(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.375), this.marksMat), V(1.7, 1.4, -1.295), 180);
-    const cloth = this.thing('cloth', 'Gerili keten bez', [1.6, 1.6, 0.1], V(1.7, 1.26, -1.28));
+    const cloth = this.thing('cloth', _t("Gerili keten bez"), [1.6, 1.6, 0.1], V(1.7, 1.26, -1.28));
     cloth.reach = 3.0;
     cloth.stand = this.worldPt(V(1.7, 0, -2.4));
     this.put(K.mesh(K.box(0.36, 0.5, 0.36, true), K.mat('wood_dark', 2, 0xffd9b3)), V(1.7, 0.25, -0.62));
@@ -77,12 +78,12 @@ export class Rufeyde extends Room {
     this.flame.scale.y = 1.4;
     this.flame.visible = false;
     this.lampLight = this.light(V(1.75, 0.75, -0.62), 0xffa857, 0, 3);
-    const lamp = this.thing('lamp', 'Kandil', [0.3, 0.25, 0.3], V(1.7, 0.58, -0.62));
+    const lamp = this.thing('lamp', _t("Kandil"), [0.3, 0.25, 0.3], V(1.7, 0.58, -0.62));
     lamp.reach = 1.9;
     lamp.stand = this.worldPt(V(1.0, 0, -0.75));
     // çakmaktaşının saklandığı testiler (soldaki rafta)
-    this.thing('jar', 'Testi', [0.24, 0.32, 0.24], this.cp(0.47, 1.36, 2.36)).data = { flint: true };
-    this.thing('jar', 'Testi', [0.24, 0.32, 0.24], this.cp(0.47, 1.36, 2.72)).data = { flint: false };
+    this.thing('jar', _t("Testi"), [0.24, 0.32, 0.24], this.cp(0.47, 1.36, 2.36)).data = { flint: true };
+    this.thing('jar', _t("Testi"), [0.24, 0.32, 0.24], this.cp(0.47, 1.36, 2.72)).data = { flint: false };
     // dört bakım malzemesi
     this._supply('sup_water', this.cp(1.5, 0.63, 2.78), this._bowl());
     this._supply('sup_salve', this.cp(0.47, 1.2, 1.98), this._pot());
@@ -102,7 +103,7 @@ export class Rufeyde extends Room {
   _supply(id, at, node) {
     const title = SUPPLIES.find((s) => s[0] === id)[1];
     this.put(node, at);
-    const t = this.thing('supply', title, [0.32, 0.22, 0.32], at.clone().add(V(0, 0.08, 0)), 'Al');
+    const t = this.thing('supply', title, [0.32, 0.22, 0.32], at.clone().add(V(0, 0.08, 0)), _t("Al"));
     t.data = { id };
     t.reach = 2.3;
     this.supplyNodes[id] = [node, t];
@@ -156,21 +157,21 @@ export class Rufeyde extends Room {
       case 'jar':
         if (t.data.flint && !this.flintFound) {
           this.flintFound = true;
-          ui.give('flint', 'Çakmaktaşı', 'lamp', this.rid);
-          ui.toast('Testinin dibinde bir çakmaktaşı var.');
-        } else ui.toast('Testi boş.');
+          ui.give('flint', _t("Çakmaktaşı"), 'lamp', this.rid);
+          ui.toast(_t("Testinin dibinde bir çakmaktaşı var."));
+        } else ui.toast(_t("Testi boş."));
         break;
       case 'lamp':
-        if (this.lampLit) ui.toast('Kandil yanıyor; ışığı gerili bezin üstüne düşüyor.');
-        else if (run.hasItem('flint')) { this._lightLamp(true); ui.toast('Kandil yandı. Bezin öbür yüzüne geç ve bak.', 3.5); }
-        else ui.toast('Kandil sönük. Yakmak için çakmaktaşı gerek; sol duvardaki raftaki testilerin içine bak.', 4.5);
+        if (this.lampLit) ui.toast(_t("Kandil yanıyor; ışığı gerili bezin üstüne düşüyor."));
+        else if (run.hasItem('flint')) { this._lightLamp(true); ui.toast(_t("Kandil yandı. Bezin öbür yüzüne geç ve bak."), 3.5); }
+        else ui.toast(_t("Kandil sönük. Yakmak için çakmaktaşı gerek; sol duvardaki raftaki testilerin içine bak."), 4.5);
         break;
       case 'cloth':
-        if (this.lampLit) ui.info('Gerili keten bez', 'Arkadan vuran kandil ışığında bezin üstünde dört işaret belirdi: bir su damlası, bir merhem kabı, bir sargı rulosu ve katlanmış bir örtü. Her işaretin üstünde sırasını gösteren noktalar var: bir, iki, üç, dört.');
-        else ui.toast('Gerili keten bez. Arkasında sönük bir kandil duruyor.');
+        if (this.lampLit) ui.info(_t("Gerili keten bez"), _t("Arkadan vuran kandil ışığında bezin üstünde dört işaret belirdi: bir su damlası, bir merhem kabı, bir sargı rulosu ve katlanmış bir örtü. Her işaretin üstünde sırasını gösteren noktalar var: bir, iki, üç, dört."));
+        else ui.toast(_t("Gerili keten bez. Arkasında sönük bir kandil duruyor."));
         break;
       case 'tags':
-        ui.toast("Üç isim levhası: Sa'd bin Muâz, Seyfüddevle, II. Hakem. Birini yatağın başucuna asabilirsin.", 4);
+        ui.toast(_t("Üç isim levhası: Sa'd bin Muâz, Seyfüddevle, II. Hakem. Birini yatağın başucuna asabilirsin."), 4);
         break;
       case 'supply': {
         const sid = t.data.id;
@@ -185,26 +186,26 @@ export class Rufeyde extends Room {
   }
 
   _useCot(ui) {
-    if (this.solved) { ui.toast('Yatak hazır.'); return; }
+    if (this.solved) { ui.toast(_t("Yatak hazır.")); return; }
     if (!this.tagHung) {
-      ui.choose('Başucu askısı', 'Yatağın başucundaki askı boş. Bu yatağa kimin adı asılmalı?', TAGS, (i) => {
+      ui.choose(_t("Başucu askısı"), _t("Yatağın başucundaki askı boş. Bu yatağa kimin adı asılmalı?"), TAGS, (i) => {
         if (i < 0) return;
         if (i === 0) {
           this._hangTag();
-          ui.toast("Levha asıldı: Sa'd bin Muâz.");
+          ui.toast(_t("Levha asıldı: Sa'd bin Muâz."));
           if (this._haveAll() === SUPPLIES.length) setTimeout(() => this._useCot(ui), 50);
-        } else ui.wrong('Bu ad bu yatağa ait değil');
+        } else ui.wrong(_t("Bu ad bu yatağa ait değil"));
       });
       return;
     }
     const have = this._haveAll();
-    if (have < SUPPLIES.length) { ui.toast(`Yatak için su, merhem, sargı ve örtü gerek (${have}/4).`); return; }
-    ui.sequence('Bakım', 'Bakımı hangi sırayla yapacaksın? Malzemelere sırayla dokun.', SUPPLIES.map((s) => s[1]), 4, (order) => {
+    if (have < SUPPLIES.length) { ui.toast(_t("Yatak için su, merhem, sargı ve örtü gerek ({have}/4).", { have: have })); return; }
+    ui.sequence(_t("Bakım"), _t("Bakımı hangi sırayla yapacaksın? Malzemelere sırayla dokun."), SUPPLIES.map((s) => s[1]), 4, (order) => {
       if (order.join() === '0,1,2,3') {
         this._finishCare();
         sfx.play('ok');
-        ui.toast('Yatak hazır. İç kapının kilidinde bir şey tık etti.', 3.5);
-      } else ui.wrong('Sıra yanlış');
+        ui.toast(_t("Yatak hazır. İç kapının kilidinde bir şey tık etti."), 3.5);
+      } else ui.wrong(_t("Sıra yanlış"));
     });
   }
 
@@ -255,12 +256,12 @@ export class Rufeyde extends Room {
     switch (this.step()) {
       case 'flint':
         this.flintFound = true;
-        run.addItem('flint', 'Çakmaktaşı', 'lamp', this.rid);
-        ui.toast('Çakmaktaşı: soldaki raftaki testinin içindeydi.');
+        run.addItem('flint', _t("Çakmaktaşı"), 'lamp', this.rid);
+        ui.toast(_t("Çakmaktaşı: soldaki raftaki testinin içindeydi."));
         break;
       case 'lamp':
         this._lightLamp(true);
-        ui.info('Gerili keten bez', 'Kandil yandı. Bezde bakımın sırası göründü: su, merhem, sargı, örtü.');
+        ui.info(_t("Gerili keten bez"), _t("Kandil yandı. Bezde bakımın sırası göründü: su, merhem, sargı, örtü."));
         break;
       case 'supplies':
         for (const [id, title, icon] of SUPPLIES) {
@@ -269,15 +270,15 @@ export class Rufeyde extends Room {
           this.supplyNodes[id][0].visible = false;
           this.supplyNodes[id][1].setEnabled(false);
         }
-        ui.toast('Dört malzeme toplandı.');
+        ui.toast(_t("Dört malzeme toplandı."));
         break;
       case 'tag':
         this._hangTag();
-        ui.toast("Başucuna Sa'd bin Muâz'ın adı asıldı.");
+        ui.toast(_t("Başucuna Sa'd bin Muâz'ın adı asıldı."));
         break;
       case 'order':
         this._finishCare();
-        ui.toast('Bakım yapıldı: su, merhem, sargı, örtü.');
+        ui.toast(_t("Bakım yapıldı: su, merhem, sargı, örtü."));
         break;
       default: break;
     }

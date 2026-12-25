@@ -11,6 +11,7 @@ import { sfx } from '../core/sfx.js';
 import { W, D, DOOR_HALF, DOOR_H, STEP } from './room.js';
 import { ROOM_CLASSES, STYLES } from '../rooms/index.js';
 import ROOM_SPECS from '../data/rooms.json';
+import { t as _t } from '../i18n.js';
 
 const R = 7.0;            // avlunun merkezinden duvara uzaklık
 const COURT_H = 4.8;
@@ -274,7 +275,7 @@ export class World {
       l.rotation.z = Math.PI;
       l.position.set(0, 0.03, 0.42);
       slot.add(l);
-      const t = new Thing('slot', names[order[n]], [0.7, 0.12, 0.7], 'Mührü bas');
+      const t = new Thing('slot', names[order[n]], [0.7, 0.12, 0.7], _t("Mührü bas"));
       t.position.set(0, 0.06, 0.2);
       t.data = { slot: n, owner };
       t.reach = 2.6;
@@ -349,7 +350,7 @@ export class World {
     const o = this.outward(i);
     const solid = this.nav.addBox(o.mul(R + t / 2), new V2(DOOR_HALF + 0.05, t / 2), i * Math.PI / 4, -1, true);
     const center = new THREE.Vector3(0, 1.2, t + 0.1).applyMatrix4(room.matrixWorld);
-    const th = new Thing('room_door', room.data.title, [1.3, 2.4, 0.4], 'Aç');
+    const th = new Thing('room_door', room.data.title, [1.3, 2.4, 0.4], _t("Aç"));
     th.position.copy(center);
     th.rotation.y = room.rotation.y;
     th.reach = 2.6;

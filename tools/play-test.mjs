@@ -4,7 +4,8 @@
 // sonunda sekiz mührü yıldıza basar ve sonuç ekranını bekler. Sayfada hata çıkarsa ya da bir oda
 // takılırsa başarısız olur. Ekran görüntüleri: --out klasörü (varsayılan: test-ciktisi/).
 //
-// Kullanım: npm run test:play            (Chrome ya da Chromium kurulu olmalı; yolu CHROME ile verilebilir)
+// Kullanım: npm run test:play  (başka dil: npm run test:play -- --dil=en)
+//                     (Chrome ya da Chromium kurulu olmalı; yolu CHROME ile verilebilir)
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -15,6 +16,7 @@ import { createServer } from 'vite';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.argv.find((a) => a.startsWith('--out='))?.slice(6) || path.join(ROOT, 'test-ciktisi'));
 const MOBILE = process.argv.includes('--mobile');
+const DIL = process.argv.find((a) => a.startsWith('--dil='))?.slice(6) || 'tr';
 fs.mkdirSync(OUT, { recursive: true });
 
 const CHROMES = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
@@ -54,7 +56,7 @@ let ok = true;
 try {
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: MOBILE });
-  await send('Page.navigate', { url });
+  await send('Page.navigate', { url: url + '?dil=' + DIL });
   for (let i = 0; i < 240 && !(await ev("!document.getElementById('boot')").catch(() => false)); i++) await sleep(500);
   await ev("document.querySelector('.btn.primary').click()");
   await sleep(2500);
@@ -107,6 +109,11 @@ try {
   console.log(`${star === 'sonuç ekranı' ? 'TAMAM' : 'SORUN'}  yıldız       ${star}`);
   if (star !== 'sonuç ekranı') ok = false;
   await shot('99-sonuc');
+  if (DIL !== 'tr') {
+    const miss = await ev('[...(window.__missing || [])]');
+    if (miss.length) { ok = false; console.log('ÇEVİRİSİ EKSİK METİNLER (' + DIL + '):\n  ' + miss.join('\n  ')); }
+    else console.log('TAMAM  çeviri       eksik metin yok (' + DIL + ')');
+  }
 } catch (e) {
   ok = false;
   console.error('Deneme yarıda kaldı:', e.message);

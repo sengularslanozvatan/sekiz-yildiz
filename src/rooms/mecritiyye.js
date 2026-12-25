@@ -10,13 +10,14 @@ import { assets } from '../core/assets.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
 import { el } from '../ui/dom.js';
+import { t as _t } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // kurulum sırası: önce levha, sonra örümcek, en son gözetleme cetveli
 const PARTS = [
-  { id: 'mec_plate', title: 'Enlem levhası' },
-  { id: 'mec_rete', title: 'Örümcek' },
-  { id: 'mec_alidade', title: 'Gözetleme cetveli' },
+  { id: 'mec_plate', title: _t("Enlem levhası") },
+  { id: 'mec_rete', title: _t("Örümcek") },
+  { id: 'mec_alidade', title: _t("Gözetleme cetveli") },
 ];
 const R = 0.13;            // gövdenin yarıçapı
 const RP = 0.097;          // levhanın ve örümceğin yarıçapı (gövdedeki derece halkasının içi)
@@ -101,7 +102,7 @@ function drawAssembly(g, w, h) {
   g.textBaseline = 'middle';
   g.font = '700 30px "El Messiri", serif';
   g.textAlign = 'center';
-  g.fillText('KURULUM ÇİZİMİ', w / 2, 36);
+  g.fillText(_t("KURULUM ÇİZİMİ"), w / 2, 36);
   g.fillRect(w * 0.28, 58, w * 0.44, 2);
   const cx = w * 0.3, rx = w * 0.22, ry = rx * 0.32;
   const lv = [h - 70, h - 150, h - 225, h - 300];   // gövde, levha, örümcek, cetvel
@@ -145,10 +146,10 @@ function drawAssembly(g, w, h) {
   g.font = '700 24px "El Messiri", serif';
   g.textAlign = 'left';
   const lx = cx + rx + 44;
-  g.fillText('gözetleme cetveli', lx, lv[3]);
-  g.fillText('örümcek', lx, lv[2]);
-  g.fillText('enlem levhası', lx, lv[1]);
-  g.fillText('gövde', lx, lv[0]);
+  g.fillText(_t("gözetleme cetveli"), lx, lv[3]);
+  g.fillText(_t("örümcek"), lx, lv[2]);
+  g.fillText(_t("enlem levhası"), lx, lv[1]);
+  g.fillText(_t("gövde"), lx, lv[0]);
 }
 
 export class Mecritiyye extends Room {
@@ -175,9 +176,9 @@ export class Mecritiyye extends Room {
     const g = this.cp(2.3, 0, 2.02);
     this.blockCircle(g.x, g.z, 0.46);          // gök küresi
     // gök küresi ve raf: bakılabilir
-    const globe = this.thing('globe', 'Gök küresi', [0.8, 1.2, 0.8], V(g.x, 0.8, g.z));
+    const globe = this.thing('globe', _t("Gök küresi"), [0.8, 1.2, 0.8], V(g.x, 0.8, g.z));
     globe.reach = 2.4;
-    const rack = this.thing('rack', 'Usturlap rafı', [0.25, 1.3, 1.7], V(-2.62, 1.95, -3.75));
+    const rack = this.thing('rack', _t("Usturlap rafı"), [0.25, 1.3, 1.7], V(-2.62, 1.95, -3.75));
     rack.reach = 2.6;
     // sağdaki masa (kayıt tomarı için)
     this.put(K.model('table', [1.0, 0.75, 0.6]), V(2.33, 0, -0.95), -90);
@@ -224,7 +225,7 @@ export class Mecritiyye extends Room {
     hole.position.y = 0.0125;
     root.add(hole);
     root.add(K.blob(R + 0.04, 0.35));
-    const t = this.thing('mater', 'Usturlap gövdesi', [0.36, 0.12, 0.36], MATER_AT.clone().add(V(0, 0.04, 0)), 'Kur');
+    const t = this.thing('mater', _t("Usturlap gövdesi"), [0.36, 0.12, 0.36], MATER_AT.clone().add(V(0, 0.04, 0)), _t("Kur"));
     t.reach = 2.2;
     t.stand = this.worldPt(V(-1.45, 0, -3.4));
     this.materThing = t;
@@ -272,7 +273,7 @@ export class Mecritiyye extends Room {
     this.deskNodes = [];
     this.deskThings = [];
     // sandık (modelde): içinde enlem levhası
-    const chest = this.thing('chest', 'Sandık', [0.5, 0.5, 0.45], V(-2.28, 0.42, -2.55), 'Aç');
+    const chest = this.thing('chest', _t("Sandık"), [0.5, 0.5, 0.45], V(-2.28, 0.42, -2.55), _t("Aç"));
     chest.reach = 2.2;
     chest.stand = this.worldPt(V(-1.5, 0, -2.4));
     this.chestThing = chest;
@@ -281,7 +282,7 @@ export class Mecritiyye extends Room {
     al.scale.setScalar(1.15);
     this.put(al, V(-2.08, 0.135, -4.42), 28);
     this.worldNodes.mec_alidade = al;
-    const tAl = this.thing('piece', PARTS[2].title, [0.32, 0.12, 0.2], V(-2.08, 0.17, -4.42), 'Al');
+    const tAl = this.thing('piece', PARTS[2].title, [0.32, 0.12, 0.2], V(-2.08, 0.17, -4.42), _t("Al"));
     tAl.data = { id: 'mec_alidade' };
     tAl.reach = 2.4;
     this.worldThings.mec_alidade = tAl;
@@ -292,7 +293,7 @@ export class Mecritiyye extends Room {
     const ra = V(g.x + 0.24, 0.152, g.z - 0.4);
     this.put(rete, ra, -20);
     this.worldNodes.mec_rete = rete;
-    const tRe = this.thing('piece', PARTS[1].title, [0.26, 0.1, 0.26], ra.clone().add(V(0, 0.03, 0)), 'Al');
+    const tRe = this.thing('piece', PARTS[1].title, [0.26, 0.1, 0.26], ra.clone().add(V(0, 0.03, 0)), _t("Al"));
     tRe.data = { id: 'mec_rete' };
     tRe.reach = 2.4;
     this.worldThings.mec_rete = tRe;
@@ -304,7 +305,7 @@ export class Mecritiyye extends Room {
       node.visible = false;
       this.add(node);
       this.deskNodes.push(node);
-      const t = this.thing('apart', p.title, k === 2 ? [0.27, 0.07, 0.08] : [0.2, 0.06, 0.2], SLOTS[k].clone().add(V(0, 0.02, 0)), 'Yerleştir');
+      const t = this.thing('apart', p.title, k === 2 ? [0.27, 0.07, 0.08] : [0.2, 0.06, 0.2], SLOTS[k].clone().add(V(0, 0.02, 0)), _t("Yerleştir"));
       t.part = true;
       t.data = { k };
       t.setEnabled(false);
@@ -319,7 +320,7 @@ export class Mecritiyye extends Room {
     paper.rotation.set(-Math.PI / 2, 0, Math.PI / 2 - 0.12);
     paper.position.set(-2.12, 0.756, -3.965);
     this.add(paper);
-    const t = this.thing('drawing', 'Kurulum çizimi', [0.24, 0.06, 0.22], V(-2.12, 0.775, -3.965));
+    const t = this.thing('drawing', _t("Kurulum çizimi"), [0.24, 0.06, 0.22], V(-2.12, 0.775, -3.965));
     t.reach = 2.2;
     t.stand = this.worldPt(V(-1.45, 0, -3.8));
     this.drawingThing = t;
@@ -330,11 +331,11 @@ export class Mecritiyye extends Room {
   use(t, ui) {
     switch (t.key) {
       case 'chest':
-        if (this.taken.has('mec_plate') || this.placed > 0) ui.toast('Sandık boş.');
+        if (this.taken.has('mec_plate') || this.placed > 0) ui.toast(_t("Sandık boş."));
         else {
           this._take('mec_plate');
           ui.give('mec_plate', PARTS[0].title, 'ring', this.rid);
-          ui.toast('Sandığın içinde, keçeye sarılı bir pirinç levha vardı: enlem levhası.', 3.5);
+          ui.toast(_t("Sandığın içinde, keçeye sarılı bir pirinç levha vardı: enlem levhası."), 3.5);
         }
         break;
       case 'piece': {
@@ -345,8 +346,8 @@ export class Mecritiyye extends Room {
       }
       case 'drawing': this._showDrawing(ui); break;
       case 'mater': this._openMater(ui); break;
-      case 'globe': ui.toast('Pirinç halkalı bir gök küresi.'); break;
-      case 'rack': ui.toast('Duvardaki rafta pirinç diskler ve aletler asılı. Hiçbiri yarım değil.', 3); break;
+      case 'globe': ui.toast(_t("Pirinç halkalı bir gök küresi.")); break;
+      case 'rack': ui.toast(_t("Duvardaki rafta pirinç diskler ve aletler asılı. Hiçbiri yarım değil."), 3); break;
       default: break;
     }
   }
@@ -365,15 +366,15 @@ export class Mecritiyye extends Room {
     drawAssembly(c.getContext('2d'), c.width, c.height);
     c.style.cssText = 'display:block;width:min(100%,340px);height:auto;margin:0 auto 10px;border-radius:12px;box-shadow:0 2px 10px #0006';
     v.appendChild(c);
-    v.appendChild(el('div', 'paper', 'Parçalar gövdenin üstünde, gövdeye inecekleri sırayla çizilmiş. Oklar aşağıyı gösteriyor.'));
-    ui.info('Kurulum çizimi', v);
+    v.appendChild(el('div', 'paper', _t("Parçalar gövdenin üstünde, gövdeye inecekleri sırayla çizilmiş. Oklar aşağıyı gösteriyor.")));
+    ui.info(_t("Kurulum çizimi"), v);
   }
 
   /** Bir parça yerleştirilmeyi bekliyor mu (alınmış ama gövdeye konmamış)? */
   _loose(k) { return k >= this.placed && run.hasItem(PARTS[k].id); }
 
   _openMater(ui) {
-    if (this.solved) { ui.toast('Usturlap tamamlandı.'); return; }
+    if (this.solved) { ui.toast(_t("Usturlap tamamlandı.")); return; }
     let any = false;
     PARTS.forEach((_, k) => {
       const loose = this._loose(k);
@@ -393,8 +394,8 @@ export class Mecritiyye extends Room {
       onTap: (part) => this._tapPart(part, ui),
       onExit: () => this._hideLoose(),
     });
-    if (!any) ui.toast(this.placed ? 'Sıradaki parça sende değil. Odada ara.' : 'Gövde boş. Parçaları odada bul, sonra buraya yerleştir.', 3.5);
-    else ui.toast('Bir parçaya dokununca gövdeye yerleştirilir.', 3);
+    if (!any) ui.toast(this.placed ? _t("Sıradaki parça sende değil. Odada ara.") : _t("Gövde boş. Parçaları odada bul, sonra buraya yerleştir."), 3.5);
+    else ui.toast(_t("Bir parçaya dokununca gövdeye yerleştirilir."), 3);
   }
 
   _hideLoose() {
@@ -423,9 +424,9 @@ export class Mecritiyye extends Room {
             this._place(k);
             if (this.solved) {
               sfx.play('ok');
-              ui.toast('Usturlap tamamlandı. İç kapının kilidinde bir şey tık etti.', 3.5);
+              ui.toast(_t("Usturlap tamamlandı. İç kapının kilidinde bir şey tık etti."), 3.5);
               setTimeout(() => { if (ui.inFocus()) ui.unfocus(); }, 1400);
-            } else ui.toast(`${PARTS[k].title} yerine oturdu.`, 2.2);
+            } else ui.toast(_t("{title} yerine oturdu.", { title: PARTS[k].title }), 2.2);
           });
         });
       });
@@ -442,7 +443,7 @@ export class Mecritiyye extends Room {
           });
         });
       });
-      ui.wrong(this.placed === 0 ? 'Bu parça gövdeye ilk oturmaz' : 'Bu parçanın sırası değil');
+      ui.wrong(this.placed === 0 ? _t("Bu parça gövdeye ilk oturmaz") : _t("Bu parçanın sırası değil"));
     }
   }
 
@@ -486,7 +487,7 @@ export class Mecritiyye extends Room {
           this._take(p.id);
           run.addItem(p.id, p.title, 'ring', this.rid);
         }
-        ui.toast('Üç parça toplandı: enlem levhası, örümcek ve gözetleme cetveli.', 3.5);
+        ui.toast(_t("Üç parça toplandı: enlem levhası, örümcek ve gözetleme cetveli."), 3.5);
         break;
       case 'assemble':
         if (ui.inFocus()) ui.unfocus();
@@ -497,7 +498,7 @@ export class Mecritiyye extends Room {
           for (const ax of ['x', 'y', 'z']) this.world.tween(this.deskNodes[k].position, ax, seat[ax], 0.01);
           this._place(k);
         }
-        ui.toast('Usturlap kuruldu: enlem levhası, örümcek, gözetleme cetveli.', 3.5);
+        ui.toast(_t("Usturlap kuruldu: enlem levhası, örümcek, gözetleme cetveli."), 3.5);
         break;
       default: break;
     }

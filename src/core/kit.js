@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { assets } from './assets.js';
+import { rtl } from '../i18n.js';
 
 const mats = new Map();
 
@@ -193,7 +194,7 @@ const labelCache = new Map();
  */
 export function label(text, width, opts = {}) {
   const { size = 64, color = '#2a1c10', outline = null, font = 'display', weight = 700, bg = null, pad = 12, align = 'center', maxLines = 3, lineH = 0.11 } = opts;
-  const family = font === 'display' ? '"El Messiri", serif' : 'Nunito, sans-serif';
+  const family = font === 'display' || rtl() ? '"El Messiri", serif' : 'Nunito, sans-serif';   // Nunito'da Arapça harf yok
   const key = JSON.stringify([text, width, opts]);
   let tex = labelCache.get(key);
   const pxPerM = size / lineH;   // lineH: bir satırın metre cinsinden yüksekliği
