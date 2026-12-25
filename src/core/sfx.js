@@ -2,7 +2,7 @@
 
 import { assets } from './assets.js';
 
-const MUSIC_MAX = 0.45;
+const MUSIC_MAX = 0.3;   // çok kısık: ortalama yaklaşık −35 dBFS, efektlerin çok altında
 const NAMES = ['bad', 'clunk', 'found', 'ok', 'star', 'tap', 'tick', 'unlock', 'whoosh', 'win'];
 
 class Sfx {
@@ -52,7 +52,7 @@ class Sfx {
     const want = this.muted || document.hidden ? 0 : Math.max(0, Math.min(1, level));
     if (Math.abs(want - m.level) < 0.01) return;
     m.level = want;
-    // MUSIC_MAX: efektlerin altında kalan, arka planda duyulan bir düzey (yaklaşık −27 dBFS ortalama)
+    // MUSIC_MAX: arka planda çok kısık duyulan bir düzey
     m.gain.gain.setTargetAtTime(want * MUSIC_MAX, this.ctx.currentTime, 0.6);
   }
 
