@@ -12,7 +12,7 @@ const STORE = 'sekiz-yildiz-dil';
 export const LANGS = [
   { id: 'tr', name: 'Türkçe' },
   { id: 'en', name: 'English' },
-  { id: 'ar', name: 'العربية', ready: false }, // çevirisi bitene kadar seçimde görünmez (?dil=ar ile denenir)
+  { id: 'ar', name: 'العربية' },
 ];
 const DICT = { en: EN, ar: AR };
 

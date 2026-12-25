@@ -204,7 +204,7 @@ export function label(text, width, opts = {}) {
     const c = document.createElement('canvas');
     const g = c.getContext('2d');
     // sözcük sözcük satırlara böl; yazı sığmazsa (satır sayısı aşılır ya da bir sözcük taşarsa) harfleri küçült
-    const words = String(text).split(/\s+/);
+    const words = String(text).split(/[ \t\r\n]+/); // bölünmez boşluk (\u00a0) iki kelimeyi aynı satırda tutar
     let fs = size;
     for (;;) {
       g.font = `${weight} ${fs}px ${family}`;
