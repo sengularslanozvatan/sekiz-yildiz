@@ -154,7 +154,7 @@
         { "title": "Miras hesabı", "text": "Kaynaklara göre Sutayta miras hesabında da uzmandı: bir mirasın paylara nasıl bölüneceğini hesaplardı." }
       ],
       "hints": {
-        "pouches": ["Beş para kesesi odaya saklanmış: sandıkta, kitap rafında, minderde, masada ve kutuda.", "Keselerin hepsini topla, sonra büyük teraziye git."],
+        "pouches": ["Beş para kesesi odaya saklanmış: sandıkta, kitap rafında, mavi minderin altında, masada ve kutuda.", "Keselerin hepsini topla, sonra büyük teraziye git."],
         "scale": ["Miras 24 dinar. Kefedeki ağırlık hangi pay? O payı keselerle karşıla.", "Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4."]
       },
       "opened": "Kaynaklara göre Sutayta el-Mehâmilî, 10. yüzyılda Bağdat'ta aritmetik ve miras hesabı uzmanıydı."

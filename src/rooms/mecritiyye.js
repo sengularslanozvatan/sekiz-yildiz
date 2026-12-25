@@ -158,7 +158,7 @@ export class Mecritiyye extends Room {
 
   recordSpot(i) {
     if (i === 0) return [V(-1.2, 0.625, -4.93), 0];      // pencerenin önündeki alçak masada
-    if (i === 1) return [V(-2.28, 0.71, -2.55), 90];     // sandığın üstünde
+    if (i === 1) return [this.cp(0.78, 0.99, 2.45), 0];   // yazı masasında (sandığın üstünde dururken sandığı açmayı engelliyordu)
     return [V(2.33, 0.76, -0.95), 90];                    // sağdaki masada
   }
 

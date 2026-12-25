@@ -463,7 +463,8 @@ export class Play {
     const rec = room.data.records[i];
     const first = !room.recordRead(i);
     room.markRead(i);
-    if (first) sfx.play('found');
+    sfx.play('scroll');
+    if (first) setTimeout(() => sfx.play('found', 1.0), 900);
     this.card(rec.title, rec.text, {
       hedge: room.data.hedge,
       lockSeconds: first ? readingSeconds(rec.text) : 0,
@@ -504,7 +505,7 @@ export class Play {
       if (i < 0) return;
       if (i >= opts.length) { this._setSlot(slot, null); return; }
       this._setSlot(slot, opts[i].id);
-      sfx.play('clunk', 1.2);
+      sfx.play('stone');
       this._checkStar();
     });
   }

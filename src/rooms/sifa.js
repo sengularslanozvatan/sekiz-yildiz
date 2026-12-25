@@ -134,7 +134,7 @@ export class Sifa extends Room {
       case 'chest':
         if (!this.found.includes('l_a2')) {
           this._take('l_a2');
-          sfx.play('clunk', 1.1);
+          sfx.play('chest');
           ui.toast(`Sandığın içinde bir harf kalıbı var: A  (${this.found.length}/8)`);
         } else ui.toast('Sandıkta yalnızca boş parşömenler kaldı.');
         break;

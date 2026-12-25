@@ -198,7 +198,7 @@ export class Zeyneb extends Room {
     if (run.hasItem('key_zeyneb')) {
       this.keyUsed = true;
       run.removeItem('key_zeyneb');
-      sfx.play('clunk');
+      sfx.play('unlock');
       ui.toast('Anahtar kilidi çevirdi.');
       this.setSolved();
       if (this.recordsLeft() > 0) {

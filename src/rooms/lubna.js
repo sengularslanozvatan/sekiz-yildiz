@@ -146,8 +146,8 @@ function drawDial(g, w, h) {
 export class Lubna extends Room {
   recordSpot(i) {
     if (i === 0) return [V(-0.95, 0.825, -3.05), 70];          // ortadaki yazı masasında
-    if (i === 1) { const p = this.cp(0.62, 0, 2.62); p.y = 1.11; return [p, 90]; }   // soldaki kitaplığın rafında, yan tahtaya ve kitaplara değmeden
-    return [this.cp(0.62, 0.9, 1.3), 0];                       // iç kapının yanındaki dolabın üstünde
+    if (i === 1) { const p = this.cp(2.08, 0, 2.15); p.y = 0.785; return [p, 90]; }   // köşedeki yazı masasının boş yerinde (kitaplığın rafları düz değil)
+    const p = this.cp(0.56, 0, 1.45); p.y = 0.745; return [p, 90];                   // iç kapının yanındaki dolabın üstünde, boyuna yatık
   }
 
   buildPuzzle() {
@@ -392,7 +392,7 @@ export class Lubna extends Room {
     this._markSheet(id);
     const s = SHEETS[id];
     ui.give(s.item, s.title.replace(' problemi', ' kâğıdı'), 'scroll', this.rid);
-    sfx.play('found', 1.1);
+    sfx.play('paper');
     this._showSheets(ui, [id], () => {
       if (this.found.geo && this.found.alg) ui.toast('İki problem de tahtaya yazıldı. Yanıtlar sandığın kadranlarına.', 4);
       else ui.toast('Bir kâğıt daha olmalı.', 3);
@@ -517,7 +517,7 @@ export class Lubna extends Room {
       return true;
     }
     this._useKey();
-    sfx.play('clunk');
+    sfx.play('unlock');
     if (this.recordsLeft() > 0) {
       const bolts = this.world.text('door_bolts').replace('%d', this.read.length).replace('%d', this.data.records.length);
       ui.toast('Anahtar kilidi çevirdi. ' + bolts, 4);

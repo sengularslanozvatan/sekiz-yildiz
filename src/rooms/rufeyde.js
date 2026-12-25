@@ -163,7 +163,7 @@ export class Rufeyde extends Room {
       case 'lamp':
         if (this.lampLit) ui.toast('Kandil yanıyor; ışığı gerili bezin üstüne düşüyor.');
         else if (run.hasItem('flint')) { this._lightLamp(true); ui.toast('Kandil yandı. Bezin öbür yüzüne geç ve bak.', 3.5); }
-        else ui.toast('Kandil sönük. Yakmak için ateş gerek.');
+        else ui.toast('Kandil sönük. Yakmak için çakmaktaşı gerek; sol duvardaki raftaki testilerin içine bak.', 4.5);
         break;
       case 'cloth':
         if (this.lampLit) ui.info('Gerili keten bez', 'Arkadan vuran kandil ışığında bezin üstünde dört işaret belirdi: bir su damlası, bir merhem kabı, bir sargı rulosu ve katlanmış bir örtü. Her işaretin üstünde sırasını gösteren noktalar var: bir, iki, üç, dört.');
@@ -225,7 +225,7 @@ export class Rufeyde extends Room {
     this.lampLit = true;
     this.flame.visible = true;
     if (animate) {
-      sfx.play('found', 0.8);
+      sfx.play('flame');
       this.world.tween(this.lampLight, 'intensity', 1.6, 1.0);
       this.world.tween(this.marksMat, 'opacity', 0.88, 1.6);
     } else {

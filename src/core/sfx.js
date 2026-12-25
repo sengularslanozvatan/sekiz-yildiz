@@ -3,7 +3,9 @@
 import { assets } from './assets.js';
 
 const MUSIC_MAX = 0.3;   // çok kısık: ortalama yaklaşık −35 dBFS, efektlerin çok altında
-const NAMES = ['bad', 'clunk', 'found', 'ok', 'star', 'tap', 'tick', 'unlock', 'whoosh', 'win'];
+// tonlu uyarı sesleri sfxr'den (tools/make-sfx.mjs), eylem sesleri fiziksel benzetimden (tools/make-realsfx.py)
+const NAMES = ['bad', 'found', 'ok', 'star', 'tap', 'win', 'whoosh',
+  'scroll', 'paper', 'page', 'coins', 'clunk', 'stone', 'tick', 'unlock', 'chest', 'door', 'flame'];
 
 class Sfx {
   constructor() {

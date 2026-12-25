@@ -477,7 +477,7 @@ export class Room extends THREE.Group {
     this.innerThing.setEnabled(false);
     const target = THREE.MathUtils.degToRad(100) * this._doorAxis;
     if (animate) {
-      sfx.play('unlock');
+      sfx.play('door');
       this.world.tween(this.doorPivot.rotation, 'y', target, 1.6);
       this.world.tween(this.closetLight, 'intensity', 1.4, 1.2);
     } else {

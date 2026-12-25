@@ -54,6 +54,13 @@ export class Sutayta extends Room {
     // saklı yerler
     this._hide('Demirli sandık', [1.0, 0.75, 1.0], this.cp(1.03, 0.42, 2.66), 'Aç', 'p7');   // seçim kutusu sandığın kapağını da kapsar
     this._hide('Mavi minder', [0.95, 0.35, 0.45], this.cp(1.88, 0.25, 0.6), 'İncele', 'p6');
+    // minderin altından ucu görünen kese: oyuncu minderde bir şey olduğunu tahmin edebilsin
+    const peek = this._pouchMesh(6);
+    peek.children[1].visible = false;
+    this.cushionPeek = this.put(peek, this.cp(2.05, 0.25, 0.8));
+    peek.rotation.set(Math.PI / 2 - 0.15, 0.4, 0);
+    peek.scale.setScalar(1.25);   // ağzı minderin önüne doğru
+    this.hides[1].peek = this.cushionPeek;
     this._hide('Ahşap kutu', [0.32, 0.2, 0.26], V(-2.3, 0.96, -3.2), 'Aç', 'p4');
   }
 
@@ -155,7 +162,8 @@ export class Sutayta extends Room {
         this.pouchNodes[pid][0].visible = true;
         this.pouchNodes[pid][1].setEnabled(true);
         t.setEnabled(false);
-        sfx.play('clunk', 1.2);
+        if (t.peek) t.peek.visible = false;
+        sfx.play(t.title.includes('minder') ? 'coins' : 'chest');
         ui.toast(`${t.title}: içinde bir para kesesi var.`);
         this.changed();
         break;
@@ -165,6 +173,7 @@ export class Sutayta extends Room {
         if (!this.found.includes(pid)) this.found.push(pid);
         this.pouchNodes[pid][0].visible = false;
         t.setEnabled(false);
+        sfx.play('coins');
         ui.give(pid, `Kese · ${t.data.value} dinar`, `text:${t.data.value}`, this.rid);
         this.changed();
         break;
@@ -222,7 +231,7 @@ export class Sutayta extends Room {
     if (this.busy || this.solved || this.turn >= SHARES.length || !run.hasItem(pid)) return;
     const i = this.onPan.indexOf(pid);
     if (i >= 0) this.onPan.splice(i, 1); else this.onPan.push(pid);
-    sfx.play('clunk', 1.5);
+    sfx.play('coins', 1.1);
     this._refreshPan();
     this._fillPanel(ui);
     if (this._total() === SHARES[this.turn][1]) this._balanced(ui);
@@ -309,7 +318,7 @@ export class Sutayta extends Room {
   _syncHides() {
     for (const t of this.hides) {
       const pid = t.data.pouch;
-      if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) t.setEnabled(false);
+      if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) { t.setEnabled(false); if (t.peek) t.peek.visible = false; }
     }
   }
 
