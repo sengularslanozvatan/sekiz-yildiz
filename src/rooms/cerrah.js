@@ -294,7 +294,7 @@ export class Cerrah extends Room {
     const next = button('›', 'btn secondary', () => this._turn(1));
     for (const b of [prev, next]) b.style.cssText = 'min-width:54px;font-size:26px;line-height:1;padding:8px 14px';
     this.spreadLabel = el('span', '', this.spread === 0 ? _t("Sayfa 1–2") : _t("Sayfa 3–4"));
-    this.spreadLabel.style.cssText = 'color:#f4d58d;font-weight:800;min-width:96px;text-align:center';
+    this.spreadLabel.style.cssText = 'color:#f4d58d;font-weight:800;min-width:96px;text-align:center;white-space:nowrap';
     panel.append(prev, this.spreadLabel, next);
     this.focusing = true;
     ui.focus({

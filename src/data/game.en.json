@@ -100,7 +100,7 @@
       ],
       "hints": {
         "letters": [
-          "The letter blocks are scattered around the room: on the writing desk, in the basket, on the cushion, at the window, in the chest and on the shelf.",
+          "The letter blocks are scattered around the room: on the writing desk, in the basket, on the cushion, at the window, in the chest, in the wall niches and on the bench.",
           "There are eight letters; the board needs five. Collect them all, then go to the board."
         ],
         "word": [
@@ -172,7 +172,7 @@
       ],
       "hints": {
         "parts": [
-          "The astrolabe's three parts are scattered around the room: in the chest, beside the writing desk and at the foot of the celestial globe.",
+          "The astrolabe's three parts are scattered around the room: in the chest, on the writing desk and at the foot of the celestial globe.",
           "Collect all three parts: the latitude plate, the rete (star map) and the sighting rule."
         ],
         "assemble": [

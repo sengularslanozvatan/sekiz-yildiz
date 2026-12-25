@@ -1,5 +1,5 @@
 // Fâtıma el-Mecrîtiyye · Gözlem Odası (kaynaklara göre)
-// Usturlabın üç parçasını bul (sandıkta, yazı masasının yanında, gök küresinin dibinde) → masadaki
+// Usturlabın üç parçasını bul (sandıkta, yazı masasının üstünde, gök küresinin dibinde) → masadaki
 // kurulum çizimine bak → yakın çekimde parçaları gövdeye sırayla yerleştir: enlem levhası, örümcek,
 // gözetleme cetveli → iç kapı açılır. Parçalar ve çizim Fâtıma hakkında yeni bilgi içermez.
 
@@ -277,12 +277,13 @@ export class Mecritiyye extends Room {
     chest.reach = 2.2;
     chest.stand = this.worldPt(V(-1.5, 0, -2.4));
     this.chestThing = chest;
-    // yazı masasının yanında, yerde: gözetleme cetveli
+    // yazı masasının üstünde, gövde ile çizimin arasında: gözetleme cetveli (yerde karanlıkta seçilmiyordu)
     const al = this._partMesh(2);
     al.scale.setScalar(1.15);
-    this.put(al, V(-2.08, 0.135, -4.42), 28);
+    const alAt = V(-2.05, DESK_Y + 0.012, -3.72);
+    this.put(al, alAt, 90);
     this.worldNodes.mec_alidade = al;
-    const tAl = this.thing('piece', PARTS[2].title, [0.32, 0.12, 0.2], V(-2.08, 0.17, -4.42), _t("Al"));
+    const tAl = this.thing('piece', PARTS[2].title, [0.18, 0.1, 0.26], alAt.clone().add(V(0, 0.03, 0)), _t("Al"));
     tAl.data = { id: 'mec_alidade' };
     tAl.reach = 2.4;
     this.worldThings.mec_alidade = tAl;

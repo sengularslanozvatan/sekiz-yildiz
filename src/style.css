@@ -77,7 +77,7 @@ button { font: inherit; }
 .focus-ui > * { pointer-events: auto; }
 .focus-back { position: absolute; top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); }
 .focus-hint { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); }
-.focus-panel { position: absolute; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%); max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; background: #0b0f26d9; border: 1.5px solid rgba(233, 196, 106, .35); border-radius: 18px; padding: 10px 12px; }
+.focus-panel { position: absolute; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);   /* left:50% genişliği yarıya indirmesin (dik telefonda düğmeler alt alta diziliyordu) */ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; background: #0b0f26d9; border: 1.5px solid rgba(233, 196, 106, .35); border-radius: 18px; padding: 10px 12px; }
 .focus-panel .label { color: var(--gold2); font-weight: 800; width: 100%; text-align: center; }
 
 .toast { position: absolute; left: 50%; top: calc(76px + var(--safe-t)); transform: translateX(-50%); max-width: min(92vw, 720px); padding: 12px 18px; border-radius: 14px; background: #0b0f26ee; border: 1.5px solid rgba(233, 196, 106, .5); color: var(--ink); font-weight: 700; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; }
