@@ -85,7 +85,7 @@ export class Sifa extends Room {
     this.block(-2.65, -3.55, -2.05, -2.15);
     // harf kalıpları
     const spots = {
-      desk: this.cp(1.62, 0.86, 1.62), basket: this.cp(0.7, 0.78, 2.5), window: this.cp(2.2, 1.34, 0.3),
+      desk: this.cp(1.62, 0.86, 1.62), basket: this.cp(0.7, 0.78, 2.5), window: this.cp(2.2, 1.165, 0.3),
       niche_hi: this.cp(0.33, 1.84, 1.08), niche_lo: this.cp(0.33, 1.36, 0.62), bench: V(-2.3, 0.64, -2.55),
       cushion: this.cp(2.57, 0.37, 1.3),   // minderin üstünde, açıkça görünür
     };
