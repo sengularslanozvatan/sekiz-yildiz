@@ -57,7 +57,7 @@
         { "title": "Rukye", "text": "Şifâ bint Abdullah, Hz. Hafsa'ya rukye de öğretti." }
       ],
       "hints": {
-        "letters": ["Harf kalıpları odaya dağılmış: yazı masasında, sepette, minderin altında, pencerede, sandıkta ve rafta.", "Sekiz harf var; levha için beşi gerekli. Hepsini topla, sonra levhaya git."],
+        "letters": ["Harf kalıpları odaya dağılmış: yazı masasında, sepette, minderin üstünde, pencerede, sandıkta ve rafta.", "Sekiz harf var; levha için beşi gerekli. Hepsini topla, sonra levhaya git."],
         "word": ["Şifâ kime yazı öğretti? 'Hafsa'nın öğretmeni' kaydında yazıyor.", "Levhaya H, A, F, S, A harflerini diz."]
       },
       "opened": "Şifâ bint Abdullah, okuma yazma bilenlerin az olduğu bir çağda Hz. Hafsa'ya yazı ve rukye öğretti."
@@ -134,7 +134,7 @@
         { "title": "Cebir", "text": "Kaynaklara göre Lübnâ cebir problemleri üzerinde de çalıştı." }
       ],
       "hints": {
-        "sheets": ["İki problem kâğıdı odada saklı: biri kitaplıkta, biri yazı tahtasının arkasında.", "İki kâğıdı da bul ve oku; biri geometri, biri cebir problemi."],
+        "sheets": ["İki problem kâğıdı odada saklı: biri kitaplıkta, biri yazı tahtasının yanındaki duvarda.", "İki kâğıdı da bul ve oku; biri geometri, biri cebir problemi."],
         "dials": ["Geometri: dik kenarları 3 ve 4 olan üçgenin üçüncü kenarı. Cebir: üç katına 4 eklenince 25 eden sayı.", "Geometri kadranını 5'e, cebir kadranını 7'ye getir."],
         "key": ["Sandık açıldı. İçindeki anahtarı al.", "Anahtarı al ve iç kapıya git."]
       },

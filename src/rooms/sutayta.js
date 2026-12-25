@@ -22,7 +22,7 @@ export class Sutayta extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(2.12, 0.88, 1.32), 80];
     if (i === 1) return [this.cp(2.22, 0.88, 2.25), 10];
-    return [this.cp(1.08, 0.69, 2.78), 90];    // sandığın kapağında
+    return [this.cp(2.38, 0.88, 1.85), 90];    // masanın arka ucunda (sandığın üstünde olunca sandığa dokunulamıyordu)
   }
 
   buildPuzzle() {
@@ -32,8 +32,9 @@ export class Sutayta extends Room {
     this.busy = false;        // dengelenen payın ardından kısa bekleme
     this.pouchNodes = {};
     this.hides = [];
-    this.blockC(0.75, 2.2, 1.4, 3.05);      // sandık
-    this.blockC(1.7, 1.15, 2.55, 2.6);      // masa
+    // engeller modeldekinden birkaç santim dar: sandıkla masa arasından geçilebilsin
+    this.blockC(0.8, 2.28, 1.2, 3.05);      // sandık
+    this.blockC(1.75, 1.18, 2.55, 2.6);     // masa
     this.blockC(0.5, 2.7, 0.7, 3.1);        // dayalı pano
     // büyük terazinin masası (sol duvar boyunca)
     this.put(K.model('table', [1.6, 0.8, 0.75]), V(-2.25, 0, -3.9), 90);
@@ -44,14 +45,14 @@ export class Sutayta extends Room {
     this.block(-2.65, -4.72, -1.85, -3.08);
     this._buildScale(SCALE_AT);
     // beş kese
-    this._pouch('p7', this.cp(1.05, 0.64, 2.4), true);
-    this._pouch('p5', this.cp(1.15, 1.02, 0.42), false);
-    this._pouch('p6', this.cp(1.9, 0.3, 0.6), true);
+    this._pouch('p7', this.cp(1.02, 0.67, 2.65), true);   // sandık açılınca kapağın üstünde
+    this._pouch('p5', this.cp(1.15, 1.05, 0.42), false);
+    this._pouch('p6', this.cp(1.9, 0.18, 0.95), true);     // minder incelenince önünde, yerde
     this._pouch('p2', this.cp(1.95, 0.88, 1.75), false);
     this.put(K.mesh(K.box(0.3, 0.16, 0.22, true), K.mat('wood_warm', 1, 0xcc9e73)), V(-2.3, 0.88, -3.2));
     this._pouch('p4', V(-2.3, 0.96, -3.2), true);
     // saklı yerler
-    this._hide('Demirli sandık', [0.7, 0.5, 0.9], this.cp(1.07, 0.35, 2.62), 'Aç', 'p7');
+    this._hide('Demirli sandık', [1.0, 0.75, 1.0], this.cp(1.03, 0.42, 2.66), 'Aç', 'p7');   // seçim kutusu sandığın kapağını da kapsar
     this._hide('Mavi minder', [0.95, 0.35, 0.45], this.cp(1.88, 0.25, 0.6), 'İncele', 'p6');
     this._hide('Ahşap kutu', [0.32, 0.2, 0.26], V(-2.3, 0.96, -3.2), 'Aç', 'p4');
   }

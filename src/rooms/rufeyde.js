@@ -49,8 +49,8 @@ export class Rufeyde extends Room {
     this.tagNode = this.put(this._tagBoard(TAGS[0]), V(2.48, 1.16, -4.13));
     this.tagNode.visible = false;
     // isim levhaları (sağ duvarda)
-    TAGS.forEach((name, k) => this.put(this._tagBoard(name), V(2.66, 1.55, -1.9 + k * 0.42), -90));
-    const tags = this.thing('tags', 'İsim levhaları', [0.2, 0.4, 1.3], V(2.6, 1.5, -1.48));
+    TAGS.forEach((name, k) => this.put(this._tagBoard(name), V(2.66, 1.55, -2.56 + k * 0.42), -90));   // üçü de bezin bu yanında
+    const tags = this.thing('tags', 'İsim levhaları', [0.2, 0.4, 1.3], V(2.6, 1.5, -2.14));
     tags.reach = 2.2;
     // gerili bez ve arkasındaki kandil
     for (const x of [0.85, 2.55]) {
@@ -87,13 +87,13 @@ export class Rufeyde extends Room {
     this._supply('sup_water', this.cp(1.5, 0.63, 2.78), this._bowl());
     this._supply('sup_salve', this.cp(0.47, 1.2, 1.98), this._pot());
     this._supply('sup_bandage', this.cp(1.12, 0.27, 1.05), this._roll());
-    this._supply('sup_blanket', this.cp(2.18, 0.27, 1.42), this._blanket());
+    this._supply('sup_blanket', this.cp(2.18, 0.25, 1.42), this._blanket());
   }
 
   _tagBoard(text) {
     const n = new THREE.Group();
     n.add(K.mesh(K.box(0.36, 0.13, 0.025, true), K.mat('wood_warm', 1, 0xffebcc)));
-    const l = K.label(text, 0.34, { size: 48, lineH: 0.06, color: '#331a0a', maxLines: 1, pad: 4 });
+    const l = K.label(text, 0.34, { size: 48, lineH: 0.06, color: '#f0dcae', maxLines: 1, pad: 4 });   // koyu tahtada açık renk yazı
     l.position.z = 0.014;
     n.add(l);
     return n;
@@ -132,10 +132,20 @@ export class Rufeyde extends Room {
   }
 
   _blanket() {
+    // katlanmış yün battaniye: üst üste üç kat, düz koyu kırmızı
     const n = new THREE.Group();
-    const m = K.mesh(K.box(0.5, 0.12, 0.36, true), K.mat('rug_red', 0.8));
-    m.position.y = 0.06;
-    n.add(m);
+    const wool = K.colorMat(0x6b2a20);
+    const edge = K.colorMat(0x4f1d16);
+    [[0.48, 0.02, 0, 0], [0.46, 0.062, 0.012, 0.04], [0.44, 0.104, -0.008, -0.03]].forEach(([w, y, dx, rot]) => {
+      const m = K.mesh(K.box(w, 0.04, 0.34, true), wool);
+      m.position.set(dx, y, 0);
+      m.rotation.y = rot;
+      n.add(m);
+      const hem = K.mesh(K.box(0.012, 0.042, 0.34, true), edge);
+      hem.position.set(dx + w / 2, y, 0);
+      hem.rotation.y = rot;
+      n.add(hem);
+    });
     return n;
   }
 

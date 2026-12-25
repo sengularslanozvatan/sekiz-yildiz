@@ -474,11 +474,12 @@ export class World {
     const occ = [...this.occluders];
     for (const r of this.rooms) if (r.visible) { occ.push(...r.occluders || []); if (r.bodyMesh) occ.push(r.bodyMesh); }
     const list = ray.intersectObjects([...hits, ...occ], false);
+    // ilk engelden en fazla 15 cm geride kalan bir nesne de seçilir (sandık kapağı gibi yüzeylerin kenarında kalanlar)
     let wallD = Infinity;
     for (const h of list) {
       if (h.object.userData.thing) return h.object.userData.thing;
-      wallD = h.distance;
-      break;
+      if (wallD === Infinity) wallD = h.distance;
+      else if (h.distance > wallD + 0.15) break;
     }
     // yakın nesne: ekranda 70 piksel içinde ve önünde engel olmayan
     if (!px) return null;

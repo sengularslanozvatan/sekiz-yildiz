@@ -69,9 +69,9 @@ export class Sifa extends Room {
     const spots = {
       desk: this.cp(1.62, 0.86, 1.62), basket: this.cp(0.7, 0.78, 2.5), window: this.cp(2.2, 1.34, 0.3),
       niche_hi: this.cp(0.33, 1.84, 1.08), niche_lo: this.cp(0.33, 1.36, 0.62), bench: V(-2.3, 0.64, -2.55),
+      cushion: this.cp(2.57, 0.37, 1.3),   // minderin üstünde, açıkça görünür
     };
     for (const [lid, ch, where] of LETTERS) if (spots[where]) this._letter(lid, ch, spots[where]);
-    this.thing('cushion', 'Kırmızı minder', [0.75, 0.25, 0.85], this.cp(2.55, 0.32, 1.3)).data = { letter: 'l_f' };
     // sandık duvar boyunca uzanır (köşe modeli döndürülmüş: köşenin x'i oda ekseninde z'dir)
     this.thing('chest', 'Sandık', [0.5, 0.4, 0.9], this.cp(2.45, 0.5, 0.6), 'Aç').data = { letter: 'l_a2' };
   }
@@ -130,13 +130,6 @@ export class Sifa extends Room {
         this._take(t.data.id);
         sfx.play('ok', 1.1);
         ui.toast(`Harf kalıbı alındı: ${t.data.ch}  (${this.found.length}/8)`);
-        break;
-      case 'cushion':
-        if (!this.found.includes('l_f')) {
-          this._take('l_f');
-          sfx.play('ok', 1.1);
-          ui.toast(`Minderin altından bir harf kalıbı çıktı: F  (${this.found.length}/8)`);
-        } else ui.toast('Minderin altında başka bir şey yok.');
         break;
       case 'chest':
         if (!this.found.includes('l_a2')) {
@@ -248,7 +241,7 @@ export class Sifa extends Room {
   puzzleThings() {
     const st = this.step();
     return this.world.things.filter((t) => t.area === this.index && t.enabled && !t.part && (
-      (st === 'letters' && (t.key === 'letter' || ((t.key === 'cushion' || t.key === 'chest') && !this.found.includes(t.data.letter)))) ||
+      (st === 'letters' && (t.key === 'letter' || (t.key === 'chest' && !this.found.includes(t.data.letter)))) ||
       (st === 'word' && t.key === 'board')));
   }
 

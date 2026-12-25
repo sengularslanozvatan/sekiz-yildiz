@@ -1,5 +1,5 @@
 // Kurtubalı Lübnâ · Problem Odası (kaynaklara göre)
-// İki problem kâğıdını bul (biri sağdaki kitaplıkta, biri yazı tahtasının arkasında) → problemleri çöz →
+// İki problem kâğıdını bul (biri sağdaki kitaplıkta, biri tahtanın sağındaki duvarda) → problemleri çöz →
 // sandığın kilidindeki Geometri ve Cebir kadranlarını yanıtlara getir → sandıktaki anahtarla iç kapıyı aç.
 // Problemler genel alıştırmalardır; Lübnâ hakkında yeni bilgi içermez.
 
@@ -146,7 +146,7 @@ function drawDial(g, w, h) {
 export class Lubna extends Room {
   recordSpot(i) {
     if (i === 0) return [V(-0.95, 0.825, -3.05), 70];          // ortadaki yazı masasında
-    if (i === 1) { const p = this.cp(0.6, 0, 2.5); p.y = 1.11; return [p, 0]; }   // soldaki kitaplığın rafında, yan tahtaya ve kitaplara değmeden
+    if (i === 1) { const p = this.cp(0.62, 0, 2.62); p.y = 1.11; return [p, 90]; }   // soldaki kitaplığın rafında, yan tahtaya ve kitaplara değmeden
     return [this.cp(0.62, 0.9, 1.3), 0];                       // iç kapının yanındaki dolabın üstünde
   }
 
@@ -183,26 +183,26 @@ export class Lubna extends Room {
     const shelf = this.thing('bookcase', 'Kitaplık', [0.42, 2.0, 1.25], V(2.46, 1.1, -1.55));
     shelf.reach = 2.4;
     shelf.stand = this.worldPt(V(1.45, 0, -1.55));
-    // kitapların arasından ucu görünen kâğıt
+    // rafta, kitapların yanında duran kâğıt
     const tex = K.canvasTex(256, 320, drawGeoSheet);
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.27), K.unlit(0xe8dcc0, tex));
     paper.material.transparent = false;
     const node = new THREE.Group();
     paper.position.y = 0.135;
+    paper.rotation.x = -0.14;                 // arkasına hafifçe yaslanmış
     node.add(paper);
-    this.geoNode = this.put(node, V(2.36, 1.235, -1.68), -38);
-    node.rotation.z = -0.1;
-    const t = this.thing('sheet', 'Kâğıt', [0.16, 0.3, 0.24], V(2.3, 1.38, -1.68), 'Al');
+    this.geoNode = this.put(node, V(2.45, 1.365, -1.55), -84);   // rafın boş ucunda, kitaplara değmeden
+    const t = this.thing('sheet', 'Kâğıt', [0.2, 0.3, 0.26], V(2.42, 1.5, -1.55), 'Al');
     t.data = { id: 'geo' };
     t.reach = 2.2;
-    t.stand = this.worldPt(V(1.5, 0, -1.7));
+    t.stand = this.worldPt(V(1.5, 0, -1.55));
     this.geoThing = t;
   }
 
   // ───────────── yazı tahtası ve cebir kâğıdı ─────────────
 
   _buildSlate() {
-    // tahta odanın ortasında, girişe dönük; kâğıt arka yüzüne iliştirilmiş
+    // tahta odanın ortasında, girişe dönük
     const at = V(1.15, 0, -3.15), yaw = 25;
     this.slateRoot = this.put(new THREE.Group(), at, yaw);
     const easel = K.model('easel', [0.95, 1.75, 0]);
@@ -219,25 +219,20 @@ export class Lubna extends Room {
     slate.rotation.y = THREE.MathUtils.degToRad(yaw);
     slate.reach = 2.4;
     this.slateThing = slate;
-    // arka yüze iliştirilmiş kâğıt
+    // tahtanın sağındaki duvara iğneyle tutturulmuş kâğıt
     const tex = K.canvasTex(256, 320, drawAlgSheet);
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.28), K.unlit(0xf2e6cc, tex));
     paper.material.transparent = false;
-    paper.rotation.y = Math.PI;
     const pin = K.mesh(new THREE.SphereGeometry(0.012, 8, 6), K.colorMat(0x8a6a2a, { metal: 0.6 }));
-    pin.position.set(0, 0.12, -0.006);
+    pin.position.set(0, 0.12, 0.006);
     const node = new THREE.Group();
     node.add(paper, pin);
-    node.position.set(0.1, 1.08, -0.065);
-    node.rotation.set(-0.11, 0, -0.06);
-    this.slateRoot.add(node);
-    this.algNode = node;
-    const back = this._rel(V(0.1, 1.08, -0.13));
-    const t = this.thing('sheet', 'Kâğıt', [0.3, 0.34, 0.1], back, 'Al');
-    t.rotation.y = THREE.MathUtils.degToRad(yaw);
+    node.rotation.z = 0.05;
+    this.algNode = this.put(node, V(2.688, 1.4, -3.45), -90);
+    const t = this.thing('sheet', 'Kâğıt', [0.1, 0.34, 0.3], V(2.65, 1.4, -3.45), 'Al');
     t.data = { id: 'alg' };
-    t.reach = 2.0;
-    t.stand = this.worldPt(this._rel(V(0, 0, -1.0)));
+    t.reach = 2.2;
+    t.stand = this.worldPt(V(1.9, 0, -3.45));
     this.algThing = t;
   }
 

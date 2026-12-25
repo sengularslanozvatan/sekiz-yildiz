@@ -76,12 +76,12 @@ export class Cerrah extends Room {
     const bed = this.thing('bed', 'Tedavi yatağı', [2.1, 0.32, 0.95], this.cp(1.5, 0.9, 1.86));
     bed.reach = 2.4;
     bed.data = { leaf: 'leaf_spoon' };
-    this.cues.leaf_spoon = this._cue('leaf_spoon', this.cp(1.72, 0.9, 2.335), [0.15, 0.11], (m) => { m.rotation.set(D2R(-8), D2R(6), D2R(-10)); });
+    this.cues.leaf_spoon = this._cue('leaf_spoon', this.cp(1.72, 0.78, 2.315), [0.16, 0.12], (m) => { m.rotation.set(D2R(-28), D2R(6), D2R(-10)); });   // örtünün eteğinin altından sarkıyor
     const cab = this.thing('cabinet', 'İlaç dolabı', [0.92, 1.75, 0.45], this.cp(0.83, 1.2, 0.6));
     cab.reach = 2.75;
     cab.stand = this.worldPt(V(-0.05, 0, -3.7));
     cab.data = { leaf: 'leaf_forceps' };
-    this.cues.leaf_forceps = this._cue('leaf_forceps', this.cp(0.98, 1.44, 0.79), [0.12, 0.16], (m) => { m.rotation.set(D2R(-6), 0, D2R(9)); });
+    this.cues.leaf_forceps = this._cue('leaf_forceps', this.cp(1.13, 1.465, 0.675), [0.12, 0.16], (m) => { m.rotation.set(D2R(-8), 0, D2R(6)); });   // rafta, kavanozlara yaslı
     const scr = this.thing('screen', 'Katlanır paravan', [1.95, 1.8, 0.5], this.cp(2.27, 1.0, 0.55));
     scr.reach = 2.4;
     scr.data = { leaf: 'leaf_hook' };
