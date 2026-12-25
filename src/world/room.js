@@ -397,9 +397,13 @@ export class Room extends THREE.Group {
     const ped = K.mesh(K.box(0.42, 0.9, 0.42, true), stone);
     ped.position.copy(pedAt);
     holder.add(ped);
-    this.sealNode = this.world.makeSeal(this.rid);
-    this.sealNode.position.copy(pedAt).add(new THREE.Vector3(0, 0.47, 0));
-    if (back) this.sealNode.rotation.x = -0.35; else this.sealNode.rotation.set(0, Math.PI / 2, 0.35, 'YXZ');
+    // Mühür kaidenin üstünde dik durur, simgesi kapıdan gelen oyuncuya dönük ve düz.
+    this.sealNode = new THREE.Group();
+    const medal = this.world.makeSeal(this.rid);
+    medal.rotation.x = Math.PI / 2;                  // simge (diskin üst yüzü) +z'ye bakar, simgenin üstü yukarıda
+    this.sealNode.add(medal);
+    this.sealNode.position.copy(pedAt).add(new THREE.Vector3(0, 0.45 + 0.095, 0));
+    this.sealNode.rotation.y = back ? 0 : Math.PI / 2;   // +z kapıya (odanın içine) dönsün
     holder.add(this.sealNode);
     frame.add(holder);
     frame.updateMatrix();

@@ -517,6 +517,7 @@ export class Play {
     if (id) {
       slot.sealNode = this.world.makeSeal(id);
       slot.sealNode.position.set(0, 0.045, 0);
+      slot.sealNode.rotation.y = Math.PI;   // simgenin üstü yıldızın ortasına baksın: dışarıdan gelen oyuncu düz görür (ad levhasıyla aynı yön)
       slot.node.add(slot.sealNode);
     }
   }

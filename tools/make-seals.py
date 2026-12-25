@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mühür simgelerini çizer (eskilerle aynı kabartma üslupta): kalem (Şifâ), küre (Fâtıma el-Mecrîtiyye),
+"""Mühür simgelerini çizer (eskilerle aynı kabartma üslupta): kandil (Rüfeyde), kalem (Şifâ), küre (Fâtıma el-Mecrîtiyye),
 usturlap (Meryem), pergel (Lübnâ) ve cerrahi kitabı (Sabuncuoğlu'nun kadın cerrahları).
-Çadır, göz ve terazi elle çizilmiş eski simgelerdir. Kullanım: python3 tools/make-seals.py
+Göz ve terazi elle çizilmiş eski simgelerdir. Kullanım: python3 tools/make-seals.py
 Sonra: node tools/build-assets.mjs (assets_src/ui → public/assets/ui)"""
 import math
 from pathlib import Path
@@ -96,6 +96,23 @@ def compass():
     d.arc([(170, 470), (854, 900)], 25, 155, fill=c, width=24)         # çizilen yay (bacakların altında)
     return emboss(im)
 
+def oil_lamp():
+    """Kandil: hemşireliğin simgesi ve Bakım Odası'nın bulmacası. Gövde, uzun ağız, kulp ve ucunda alev."""
+    im = canvas(); d = ImageDraw.Draw(im); c = INK
+    X = -40                                                              # bütün çizimi ortalamak için kaydırma
+    d.ellipse([(230 + X, 580), (610 + X, 770)], outline=c, width=42)        # gövde
+    d.ellipse([(375 + X, 600), (465 + X, 650)], fill=c)                     # doldurma deliği
+    d.polygon([(585 + X, 625), (800 + X, 575), (825 + X, 618), (600 + X, 725)], fill=c)   # ağız
+    d.arc([(140 + X, 600), (290 + X, 750)], 90, 270, fill=c, width=38)       # kulp
+    d.rounded_rectangle([(330 + X, 772), (510 + X, 810)], radius=12, fill=c)  # ayak
+    d.rectangle([(250 + X, 822), (590 + X, 860)], fill=c)
+    fx, fy = 812 + X, 560                                                 # alev: ağzın ucunda
+    d.polygon([(fx, fy - 280), (fx + 62, fy - 130), (fx + 50, fy - 50), (fx, fy - 8), (fx - 50, fy - 50), (fx - 62, fy - 130)], fill=c)
+    d.polygon([(fx, fy - 170), (fx + 22, fy - 100), (fx, fy - 55), (fx - 22, fy - 100)], fill=(0, 0, 0, 0))
+    for ang in (-160, -120, -60, -20):                                    # ışık çizgileri
+        d.line([pt(fx, fy - 140, 120, ang), pt(fx, fy - 140, 165, ang)], fill=c, width=22)
+    return emboss(im)
+
 def surgery_book():
     """Cerrahi kitabı: açık kitap, sayfalarında satırlar ve bir neşter."""
     im = canvas(); d = ImageDraw.Draw(im); c = INK
@@ -111,9 +128,10 @@ def surgery_book():
     d.line([(560, 720), (830, 690)], fill=c, width=18)                 # alt satır
     return emboss(im)
 
+oil_lamp().save(OUT / "seal_rufeyde.png")
 reed_pen().save(OUT / "seal_sifa.png")
 globe().save(OUT / "seal_mecritiyye.png")
 astrolabe().save(OUT / "seal_meryem.png")
 compass().save(OUT / "seal_lubna.png")
 surgery_book().save(OUT / "seal_cerrah.png")
-print("seal_sifa, seal_mecritiyye, seal_meryem, seal_lubna, seal_cerrah yazıldı")
+print("seal_rufeyde, seal_sifa, seal_mecritiyye, seal_meryem, seal_lubna, seal_cerrah yazıldı")

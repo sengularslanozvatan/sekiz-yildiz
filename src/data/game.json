@@ -27,7 +27,7 @@
       "short": "Rufeyde",
       "hedge": false,
       "title": "Bakım Odası",
-      "seal": "Çadır mührü",
+      "seal": "Kandil mührü",
       "brief": "Boş bir bakım yatağı, sönük bir kandil. Yatağı bir yaralı için hazırla.",
       "records": [
         { "title": "İlk hemşire", "text": "Rufeyde el-Eslemiyye, erken İslam döneminin ilk hemşiresi olarak anılır." },
@@ -184,8 +184,8 @@
     "brief": "Her mührü, o odanın sahibinin adının üstüne bas.",
     "hints": {
       "seals": [
-        "Mühürlerdeki simgeler odaları anlatıyor: çadır, kalem, göz, küre, usturlap, pergel, terazi, kitap.",
-        "Çadır Rufeyde, kalem Şifâ, göz Zeyneb, küre Fâtıma, usturlap Meryem, pergel Lübnâ, terazi Sutayta, kitap Sabuncuoğlu'nun kadın cerrahları."
+        "Mühürlerdeki simgeler odaları anlatıyor: kandil, kalem, göz, küre, usturlap, pergel, terazi, kitap.",
+        "Kandil Rufeyde, kalem Şifâ, göz Zeyneb, küre Fâtıma, usturlap Meryem, pergel Lübnâ, terazi Sutayta, kitap Sabuncuoğlu'nun kadın cerrahları."
       ]
     }
   }

@@ -36,7 +36,7 @@
       "short": "Rufayda",
       "hedge": false,
       "title": "Care Room",
-      "seal": "Tent seal",
+      "seal": "Oil lamp seal",
       "brief": "An empty care bed, an unlit oil lamp. Prepare the bed for a wounded patient.",
       "records": [
         {
@@ -328,8 +328,8 @@
     "brief": "Press each seal onto the name of that room's owner.",
     "hints": {
       "seals": [
-        "The symbols on the seals describe the rooms: tent, pen, eye, globe, astrolabe, compass, scale, book.",
-        "Tent Rufayda, pen Shifa, eye Zaynab, globe Fatima, astrolabe Maryam, compass Lubna, scale Sutayta, book the women surgeons of Sabuncuoğlu."
+        "The symbols on the seals describe the rooms: oil lamp, pen, eye, globe, astrolabe, compass, scale, book.",
+        "Oil lamp Rufayda, pen Shifa, eye Zaynab, globe Fatima, astrolabe Maryam, compass Lubna, scale Sutayta, book the women surgeons of Sabuncuoğlu."
       ]
     }
   }
