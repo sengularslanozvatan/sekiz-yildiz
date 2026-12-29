@@ -8,11 +8,14 @@ import { Room } from '../world/room.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
 import { el, button } from '../ui/dom.js';
+import { t as _t, lang } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
 const POUCHES = [['p7', 7], ['p5', 5], ['p6', 6], ['p2', 2], ['p4', 4]];
-const SHARES = [['YARISI', 12], ['ÜÇTE BİRİ', 8], ['ALTIDA BİRİ', 4]];
+const SHARES = [[_t('yarısı'), 12], [_t('üçte biri'), 8], [_t('altıda biri'), 4]];
+const ESTATE = 24;   // mirasın tamamı (dinar); paylar bunun yarısı, üçte biri, altıda biri
+const shareText = (i) => _t("{ESTATE} dinarın {v1}", { ESTATE: ESTATE, v1: SHARES[i][0] });
 const SCALE_AT = V(-2.25, 0.8, -3.9);
 const value = (pid) => (POUCHES.find((p) => p[0] === pid) || [0, 0])[1];
 
@@ -20,7 +23,7 @@ export class Sutayta extends Room {
   recordSpot(i) {
     if (i === 0) return [this.cp(2.12, 0.88, 1.32), 80];
     if (i === 1) return [this.cp(2.22, 0.88, 2.25), 10];
-    return [this.cp(1.08, 0.64, 2.75), 30];
+    return [this.cp(2.38, 0.88, 1.85), 90];    // masanın arka ucunda (sandığın üstünde olunca sandığa dokunulamıyordu)
   }
 
   buildPuzzle() {
@@ -30,8 +33,9 @@ export class Sutayta extends Room {
     this.busy = false;        // dengelenen payın ardından kısa bekleme
     this.pouchNodes = {};
     this.hides = [];
-    this.blockC(0.75, 2.2, 1.4, 3.05);      // sandık
-    this.blockC(1.7, 1.15, 2.55, 2.6);      // masa
+    // engeller modeldekinden birkaç santim dar: sandıkla masa arasından geçilebilsin
+    this.blockC(0.8, 2.28, 1.2, 3.05);      // sandık
+    this.blockC(1.75, 1.18, 2.55, 2.6);     // masa
     this.blockC(0.5, 2.7, 0.7, 3.1);        // dayalı pano
     // büyük terazinin masası (sol duvar boyunca)
     this.put(K.model('table', [1.6, 0.8, 0.75]), V(-2.25, 0, -3.9), 90);
@@ -42,16 +46,23 @@ export class Sutayta extends Room {
     this.block(-2.65, -4.72, -1.85, -3.08);
     this._buildScale(SCALE_AT);
     // beş kese
-    this._pouch('p7', this.cp(1.05, 0.64, 2.4), true);
-    this._pouch('p5', this.cp(1.15, 1.02, 0.42), false);
-    this._pouch('p6', this.cp(1.9, 0.3, 0.6), true);
+    this._pouch('p7', this.cp(1.02, 0.67, 2.65), true);   // sandık açılınca kapağın üstünde
+    this._pouch('p5', this.cp(1.15, 1.05, 0.42), false);
+    this._pouch('p6', this.cp(1.9, 0.18, 0.95), true);     // minder incelenince önünde, yerde
     this._pouch('p2', this.cp(1.95, 0.88, 1.75), false);
     this.put(K.mesh(K.box(0.3, 0.16, 0.22, true), K.mat('wood_warm', 1, 0xcc9e73)), V(-2.3, 0.88, -3.2));
     this._pouch('p4', V(-2.3, 0.96, -3.2), true);
     // saklı yerler
-    this._hide('Demirli sandık', [0.7, 0.5, 0.9], this.cp(1.07, 0.35, 2.62), 'Aç', 'p7');
-    this._hide('Mavi minder', [0.95, 0.35, 0.45], this.cp(1.88, 0.25, 0.6), 'İncele', 'p6');
-    this._hide('Ahşap kutu', [0.32, 0.2, 0.26], V(-2.3, 0.96, -3.2), 'Aç', 'p4');
+    this._hide(_t("Demirli sandık"), [1.0, 0.75, 1.0], this.cp(1.03, 0.42, 2.66), _t("Aç"), 'p7');   // seçim kutusu sandığın kapağını da kapsar
+    this._hide(_t("Mavi minder"), [0.95, 0.35, 0.45], this.cp(1.88, 0.25, 0.6), _t("İncele"), 'p6');
+    // minderin altından ucu görünen kese: oyuncu minderde bir şey olduğunu tahmin edebilsin
+    const peek = this._pouchMesh(6);
+    peek.children[1].visible = false;
+    this.cushionPeek = this.put(peek, this.cp(2.05, 0.25, 0.8));
+    peek.rotation.set(Math.PI / 2 - 0.15, 0.4, 0);
+    peek.scale.setScalar(1.25);   // ağzı minderin önüne doğru
+    this.hides[1].peek = this.cushionPeek;
+    this._hide(_t("Ahşap kutu"), [0.32, 0.2, 0.26], V(-2.3, 0.96, -3.2), _t("Aç"), 'p4');
   }
 
   _hide(title, size, at, verb, pid) {
@@ -64,7 +75,7 @@ export class Sutayta extends Room {
     const v = value(pid);
     const n = this.put(this._pouchMesh(v), at);
     n.visible = !hidden;
-    const t = this.thing('pouch', `Para kesesi · ${v} dinar`, [0.2, 0.2, 0.2], at.clone().add(V(0, 0.08, 0)), 'Al');
+    const t = this.thing('pouch', _t("Para kesesi · {v} dinar", { v: v }), [0.2, 0.2, 0.2], at.clone().add(V(0, 0.08, 0)), _t("Al"));
     t.data = { id: pid, value: v };
     t.setEnabled(!hidden);
     this.pouchNodes[pid] = [n, t];
@@ -104,7 +115,7 @@ export class Sutayta extends Room {
     this.panR.add(this.panItems);
     this._showRound();
     this._refreshPan(false);
-    const st = this.thing('scale', 'Büyük terazi', [0.5, 0.9, 1.0], at.clone().add(V(0, 0.45, 0)));
+    const st = this.thing('scale', _t("Büyük terazi"), [0.5, 0.9, 1.0], at.clone().add(V(0, 0.45, 0)));
     st.reach = 2.4;
     st.stand = this.worldPt(V(-1.2, 0, -3.9));
   }
@@ -132,28 +143,31 @@ export class Sutayta extends Room {
     const on = this.turn < SHARES.length;
     this.weight.visible = on;
     if (!on) return;
-    this.weightLabel = K.label(SHARES[this.turn][0], 0.42, { size: 48, lineH: 0.055, color: '#fae6b3', outline: '#1a1008', maxLines: 1, pad: 6 });
-    this.weightLabel.position.y = 0.25;
+    // Ağırlığın önüne yaslanmış parşömen etiket (terazinin ön yüzü +X, oyuncu bu yönden bakar)
+    this.weightLabel = new THREE.Group();
+    const tag = K.label(shareText(this.turn).toLocaleUpperCase(lang()), 0.2, { size: 48, lineH: 0.04, color: '#2a1608', bg: '#e9d3a4', maxLines: 2, pad: 8 });
+    tag.position.y = tag.userData.labelHeight / 2;
+    this.weightLabel.add(tag);
+    const edge = K.mesh(K.box(0.21, tag.userData.labelHeight + 0.012, 0.004), K.colorMat(0x6b4a25));
+    edge.position.set(0, tag.userData.labelHeight / 2, -0.003);
+    this.weightLabel.add(edge);
+    this.weightLabel.position.set(0.085, 0.04, 0);
+    this.weightLabel.rotation.set(0, Math.PI / 2, 0);
+    this.weightLabel.rotateX(-0.28);                 // ağırlığa doğru hafifçe geriye yaslı
     this.panL.add(this.weightLabel);
-  }
-
-  tick() {
-    if (!this.weightLabel || !this.visible) return;
-    // yazı levhası kameraya bakar
-    const parentQ = this.weightLabel.parent.getWorldQuaternion(new THREE.Quaternion());
-    this.weightLabel.quaternion.copy(parentQ.invert().multiply(this.world.camera.quaternion));
   }
 
   use(t, ui) {
     switch (t.key) {
       case 'hide': {
         const pid = t.data.pouch;
-        if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) { ui.toast('Burada başka bir şey yok.'); return; }
+        if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) { ui.toast(_t("Burada başka bir şey yok.")); return; }
         this.pouchNodes[pid][0].visible = true;
         this.pouchNodes[pid][1].setEnabled(true);
         t.setEnabled(false);
-        sfx.play('clunk', 1.2);
-        ui.toast(`${t.title}: içinde bir para kesesi var.`);
+        if (t.peek) t.peek.visible = false;
+        sfx.play(t.data.pouch === 'p6' ? 'coins' : 'chest');
+        ui.toast(_t("{title}: içinde bir para kesesi var.", { title: t.title }));
         this.changed();
         break;
       }
@@ -162,7 +176,8 @@ export class Sutayta extends Room {
         if (!this.found.includes(pid)) this.found.push(pid);
         this.pouchNodes[pid][0].visible = false;
         t.setEnabled(false);
-        ui.give(pid, `Kese · ${t.data.value} dinar`, `text:${t.data.value}`, this.rid);
+        sfx.play('coins');
+        ui.give(pid, _t("Kese · {value} dinar", { value: t.data.value }), `text:${t.data.value}`, this.rid);
         this.changed();
         break;
       }
@@ -174,9 +189,11 @@ export class Sutayta extends Room {
   _havePouches() { return POUCHES.filter((p) => run.hasItem(p[0])); }
 
   _openScale(ui) {
-    if (this.solved) { ui.toast('Üç pay da dengelendi.'); return; }
-    if (!this._havePouches().length) {
-      ui.toast(`Sol kefede mühürlü bir pay ağırlığı var: ${SHARES[this.turn][0]}. Öbür kefeye koyacak para kesesi gerek.`, 3.5);
+    if (this.solved) { ui.toast(_t("Üç pay da dengelendi.")); return; }
+    const missing = POUCHES.length - this._havePouches().length;
+    if (missing > 0) {
+      const what = missing === POUCHES.length ? _t("Öbür kefeye koyacak para keseleri gerek") : _t("Odada {missing} para kesesi daha saklı; önce hepsini bul", { missing: missing });
+      ui.toast(_t("Sol kefede mühürlü bir pay ağırlığı var: {turn}. {what}.", { turn: shareText(this.turn), what: what }), 4);
       return;
     }
     const panel = el('div', 'scale-panel');
@@ -191,7 +208,7 @@ export class Sutayta extends Room {
       panel,
       onExit: () => { this.panel = null; },
     });
-    ui.toast('Miras 24 dinar. Keselere dokunarak sağ kefeye koy ya da geri al.', 3.5);
+    ui.toast(_t("Miras {ESTATE} dinar. Sol kefede {turn} var. Keselere dokunarak sağ kefeye koy ya da geri al.", { ESTATE: ESTATE, turn: shareText(this.turn) }), 4);
   }
 
   _total() { return this.onPan.reduce((s, pid) => s + value(pid), 0); }
@@ -199,10 +216,10 @@ export class Sutayta extends Room {
   _fillPanel(ui) {
     const panel = this.panel;
     if (!panel) return;
-    const share = SHARES[Math.min(this.turn, SHARES.length - 1)][0];
-    const info = el('div', 'label', `Sol kefe: ${share} · Sağ kefe: ${this._total()} dinar`);
+    const share = shareText(Math.min(this.turn, SHARES.length - 1));
+    const info = el('div', 'label', _t("Miras {ESTATE} dinar · Sol kefe: {share} · Sağ kefe: {v2} dinar", { ESTATE: ESTATE, share: share, v2: this._total() }));
     const btns = this._havePouches().map(([pid, v]) => {
-      const b = button(`${v} dinar`, 'btn ' + (this.onPan.includes(pid) ? 'primary' : 'answer'), () => this.toggle(pid, ui));
+      const b = button(_t("{v} dinar", { v }), 'btn ' + (this.onPan.includes(pid) ? 'primary' : 'answer'), () => this.toggle(pid, ui));
       b.dataset.pouch = pid;
       b.style.minHeight = '46px';
       b.style.padding = '6px 16px';
@@ -217,7 +234,7 @@ export class Sutayta extends Room {
     if (this.busy || this.solved || this.turn >= SHARES.length || !run.hasItem(pid)) return;
     const i = this.onPan.indexOf(pid);
     if (i >= 0) this.onPan.splice(i, 1); else this.onPan.push(pid);
-    sfx.play('clunk', 1.5);
+    sfx.play('coins', 1.1);
     this._refreshPan();
     this._fillPanel(ui);
     if (this._total() === SHARES[this.turn][1]) this._balanced(ui);
@@ -245,8 +262,8 @@ export class Sutayta extends Room {
 
   _balanced(ui) {
     sfx.play('ok');
-    const [name, v] = SHARES[this.turn];
-    ui.toast(`Kefeler dengelendi: ${name} = ${v} dinar.`, 2.6);
+    const v = SHARES[this.turn][1];
+    ui.toast(_t("Kefeler dengelendi: {name} = {v} dinar.", { name: shareText(this.turn), v: v }), 2.6);
     this.turn += 1;
     this.onPan = [];
     this.busy = true;
@@ -259,7 +276,7 @@ export class Sutayta extends Room {
       if (this.turn >= SHARES.length) {
         sfx.play('unlock', 1.1);
         for (const [pid] of POUCHES) run.removeItem(pid);
-        ui.toast('Üç pay da doğru: 12, 8 ve 4 dinar. İç kapının kilidi açıldı.', 3.5);
+        ui.toast(_t("Üç pay da doğru: 12, 8 ve 4 dinar. İç kapının kilidi açıldı."), 3.5);
         if (ui.inFocus()) ui.unfocus();
         this.setSolved();
       } else this._fillPanel(ui);
@@ -282,10 +299,10 @@ export class Sutayta extends Room {
         this.found.push(pid);
         this.pouchNodes[pid][0].visible = false;
         this.pouchNodes[pid][1].setEnabled(false);
-        run.addItem(pid, `Kese · ${v} dinar`, `text:${v}`, this.rid);
+        run.addItem(pid, _t("Kese · {v} dinar", { v: v }), `text:${v}`, this.rid);
       }
       this._syncHides();
-      ui.toast('Beş kese toplandı: 7, 5, 6, 2 ve 4 dinar.');
+      ui.toast(_t("Beş kese toplandı: 7, 5, 6, 2 ve 4 dinar."));
       this.changed();
     } else if (this.step() === 'scale') {
       this.turn = SHARES.length;
@@ -295,7 +312,7 @@ export class Sutayta extends Room {
       this._showRound();
       for (const [pid] of POUCHES) run.removeItem(pid);
       if (ui.inFocus()) ui.unfocus();
-      ui.toast('Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4.');
+      ui.toast(_t("Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4."));
       this.setSolved();
     }
   }
@@ -304,7 +321,7 @@ export class Sutayta extends Room {
   _syncHides() {
     for (const t of this.hides) {
       const pid = t.data.pouch;
-      if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) t.setEnabled(false);
+      if (this.found.includes(pid) || this.pouchNodes[pid][1].enabled) { t.setEnabled(false); if (t.peek) t.peek.visible = false; }
     }
   }
 

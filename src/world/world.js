@@ -11,6 +11,7 @@ import { sfx } from '../core/sfx.js';
 import { W, D, DOOR_HALF, DOOR_H, STEP } from './room.js';
 import { ROOM_CLASSES, STYLES } from '../rooms/index.js';
 import ROOM_SPECS from '../data/rooms.json';
+import { t as _t } from '../i18n.js';
 
 const R = 7.0;            // avlunun merkezinden duvara uzaklık
 const COURT_H = 4.8;
@@ -274,7 +275,7 @@ export class World {
       l.rotation.z = Math.PI;
       l.position.set(0, 0.03, 0.42);
       slot.add(l);
-      const t = new Thing('slot', names[order[n]], [0.7, 0.12, 0.7], 'Mührü bas');
+      const t = new Thing('slot', names[order[n]], [0.7, 0.12, 0.7], _t("Mührü bas"));
       t.position.set(0, 0.06, 0.2);
       t.data = { slot: n, owner };
       t.reach = 2.6;
@@ -349,7 +350,7 @@ export class World {
     const o = this.outward(i);
     const solid = this.nav.addBox(o.mul(R + t / 2), new V2(DOOR_HALF + 0.05, t / 2), i * Math.PI / 4, -1, true);
     const center = new THREE.Vector3(0, 1.2, t + 0.1).applyMatrix4(room.matrixWorld);
-    const th = new Thing('room_door', room.data.title, [1.3, 2.4, 0.4], 'Aç');
+    const th = new Thing('room_door', room.data.title, [1.3, 2.4, 0.4], _t("Aç"));
     th.position.copy(center);
     th.rotation.y = room.rotation.y;
     th.reach = 2.6;
@@ -372,7 +373,7 @@ export class World {
     d.thing.setEnabled(false);
     const target = d.pivot.rotation.y + THREE.MathUtils.degToRad(room.flip ? -158 : 158);
     if (animate) {
-      sfx.play('clunk', 0.8);
+      sfx.play('door', 0.9);
       this.tween(d.pivot.rotation, 'y', target, 1.1);
     } else d.pivot.rotation.y = target;
   }
@@ -465,6 +466,24 @@ export class World {
     return t.area === -1 || this.rooms[t.area].visible;
   }
 
+  _vol(t) { return t.size[0] * t.size[1] * t.size[2]; }
+
+  /** Işının t'nin seçim kutusundan çıktığı uzaklık. */
+  _exitDist(ray, t) {
+    const inv = t.hit.matrixWorld.clone().invert();
+    const r = ray.clone().applyMatrix4(inv);
+    let far = Infinity;
+    for (const k of ['x', 'y', 'z']) {
+      const half = t.size['xyz'.indexOf(k)] / 2, d = r.direction[k];
+      if (Math.abs(d) < 1e-9) continue;
+      const t1 = (-half - r.origin[k]) / d, t2 = (half - r.origin[k]) / d;
+      far = Math.min(far, Math.max(t1, t2));
+    }
+    // yerel uzaklığı dünya uzaklığına çevir (ölçek yoksa aynıdır)
+    const pt = r.at(far, new THREE.Vector3()).applyMatrix4(t.hit.matrixWorld);
+    return ray.origin.distanceTo(pt) + 0.01;
+  }
+
   /** Ekrandaki bir noktaya (NDC: -1..1) dokunulunca: önce ışın, olmazsa ekranda yakın nesne. */
   pick(ndc, partsOnly = false, px = null) {
     const ray = new THREE.Raycaster();
@@ -474,11 +493,31 @@ export class World {
     const occ = [...this.occluders];
     for (const r of this.rooms) if (r.visible) { occ.push(...r.occluders || []); if (r.bodyMesh) occ.push(r.bodyMesh); }
     const list = ray.intersectObjects([...hits, ...occ], false);
-    let wallD = Infinity;
+    // ilk engelden en fazla 15 cm geride kalan bir nesne de seçilir (sandık kapağı gibi yüzeylerin kenarında kalanlar)
+    let wallD = Infinity, first = null, firstEnd = 0, boxEnd = 0;
+    const inside = [];
     for (const h of list) {
-      if (h.object.userData.thing) return h.object.userData.thing;
-      wallD = h.distance;
-      break;
+      const t = h.object.userData.thing;
+      if (first && h.distance > firstEnd) break;
+      if (t) {
+        if (!first) {
+          first = t;
+          // büyük kutular (kitaplık, yatak, rahle) çoğunlukla boşluktur: arkalarındaki küçük nesne de seçilebilir
+          boxEnd = this._exitDist(ray.ray, t);
+          firstEnd = this._vol(t) > 0.15 ? Math.min(wallD + 0.15, h.distance + 3) : boxEnd;
+          firstEnd = Math.max(firstEnd, boxEnd);
+        } else if (t !== first && !inside.includes(t)) inside.push(t);
+        continue;
+      }
+      if (first) { if (wallD === Infinity) { wallD = h.distance; firstEnd = Math.max(boxEnd, Math.min(firstEnd, wallD + 0.15)); } continue; }
+      if (wallD === Infinity) wallD = h.distance;
+      else if (h.distance > wallD + 0.15) break;
+    }
+    // büyük bir kutunun (kitaplık, yatak) içinde kalan küçük nesne (tomar, kâğıt) öncelikli
+    if (first) {
+      let best = first;
+      for (const t of inside) if (this._vol(t) < this._vol(best)) best = t;
+      return best;
     }
     // yakın nesne: ekranda 70 piksel içinde ve önünde engel olmayan
     if (!px) return null;

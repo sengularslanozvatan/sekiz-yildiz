@@ -2,6 +2,7 @@
 // Seçim için görünmez bir kutu taşır; ışın bu kutuyu arar.
 
 import * as THREE from 'three';
+import { t as _t } from '../i18n.js';
 
 let sparkTex = null;
 function spark() {
@@ -30,7 +31,7 @@ export class Thing extends THREE.Group {
    * key: tür (ör. "record", "inner_door"); title: ekranda görünen ad; size: [x, y, z] seçim kutusu;
    * verb: eylem düğmesindeki fiil.
    */
-  constructor(key, title, size, verb = 'İncele') {
+  constructor(key, title, size, verb = _t("İncele")) {
     super();
     this.key = key;
     this.title = title;

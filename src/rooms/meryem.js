@@ -7,19 +7,20 @@ import * as K from '../core/kit.js';
 import { Room } from '../world/room.js';
 import { sfx } from '../core/sfx.js';
 import { run } from '../game/run.js';
+import { t as _t } from '../i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
-const PLATES = [['plate_halep', 'HALEP 36°'], ['plate_bagdat', 'BAĞDAT 33°'], ['plate_kurtuba', 'KURTUBA 38°']];
+const PLATES = [['plate_halep', _t("HALEP 36°")], ['plate_bagdat', _t("BAĞDAT 33°")], ['plate_kurtuba', _t("KURTUBA 38°")]];
 const RING_R = [[0.33, 0.44], [0.22, 0.33], [0.1, 0.22]];   // dış, orta, iç
 const START = [6, 1, 2];                                    // sekizde bir tur cinsinden başlangıç
 const ASTRO = V(-1.45, 1.33, -3.0);                         // halkaların merkezi (oda ekseni)
 
 export class Meryem extends Room {
   recordSpot(i) {
-    if (i === 0) return [this.cp(1.25, 0.93, 2.62), 10];
-    if (i === 1) return [this.cp(0.78, 0.52, 1.92), 0];
-    return [this.cp(2.25, 0.93, 2.6), -20];
+    if (i === 0) return [this.cp(1.25, 0.97, 2.42), 0];    // masada, aletlerin önünde
+    if (i === 1) return [this.cp(0.78, 0.72, 1.86), 0];   // küpün kapağının üstünde
+    return [this.cp(2.4, 0.94, 2.8), 0];                   // masanın öbür ucunda, pirinç aletten uzakta
   }
 
   buildPuzzle() {
@@ -76,7 +77,7 @@ export class Meryem extends Room {
       this.rings.push(holder);
     }
     // halkalar tek bir parça olarak seçilir; hangi halkaya dokunulduğu yarıçaptan anlaşılır
-    this.face = this.thing('rings', 'Halkalar', [0.9, 0.9, 0.05], ASTRO.clone().add(V(0, 0, 0.04)));
+    this.face = this.thing('rings', _t("Halkalar"), [0.9, 0.9, 0.05], ASTRO.clone().add(V(0, 0, 0.04)));
     this.face.part = true;
     // tepe işareti (hizalama yeri)
     const marker = K.mesh(K.box(0.03, 0.08, 0.02), K.colorMat(0xe6b34d, { metal: 0.8, glow: 0.4 }));
@@ -93,7 +94,7 @@ export class Meryem extends Room {
     this.beam.visible = false;
     this.sunMat = K.unlit(0xffe6a6, this._sunTex(), { add: true, opacity: 0 });
     this.sun = this.put(new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), this.sunMat), V(-1.45, 1.78, -0.02), 180);
-    const astroT = this.thing('astro', 'Dev usturlap', [1.0, 1.4, 0.4], V(-1.45, 1.3, -3.0));
+    const astroT = this.thing('astro', _t("Dev usturlap"), [1.0, 1.4, 0.4], V(-1.45, 1.3, -3.0));
     astroT.reach = 2.2;
     astroT.stand = this.worldPt(V(-1.45, 0, -1.85));
     // enlem levhaları (sol duvarda)
@@ -106,7 +107,7 @@ export class Meryem extends Room {
       n.add(l);
       const at = V(-2.68, 1.55, -4.55 + k * 0.5);
       this.put(n, at, 90);
-      const t = this.thing('plate', `Levha · ${label}`, [0.1, 0.42, 0.42], at, 'Al');
+      const t = this.thing('plate', _t("Levha · {label}", { label: label }), [0.1, 0.42, 0.42], at, _t("Al"));
       t.data = { id: pid, label };
       this.plateNodes[pid] = [n, t];
     });
@@ -160,7 +161,7 @@ export class Meryem extends Room {
     switch (t.key) {
       case 'plate': {
         const pid = t.data.id;
-        ui.give(pid, `Levha · ${t.data.label}`, 'ring', this.rid);
+        ui.give(pid, _t("Levha · {label}", { label: t.data.label }), 'ring', this.rid);
         this.plateNodes[pid][0].visible = false;
         t.setEnabled(false);
         this.platesTaken.push(pid);
@@ -168,7 +169,7 @@ export class Meryem extends Room {
         break;
       }
       case 'astro':
-        if (this.aligned) { ui.toast('Halkalar hizada; lambanın ışığı ön duvara düşüyor.'); return; }
+        if (this.aligned) { ui.toast(_t("Halkalar hizada; lambanın ışığı ön duvara düşüyor.")); return; }
         if (!this.plateIn) { this._askPlate(ui); return; }
         this._openRings(ui);
         break;
@@ -178,15 +179,15 @@ export class Meryem extends Room {
 
   _askPlate(ui) {
     const have = run.itemsWith('plate_');
-    if (!have.length) { ui.toast('Usturlabın ortası boş. Ortaya bir enlem levhası takılmalı; levhalar sol duvarda.', 3.5); return; }
-    ui.choose('Enlem levhası', 'Usturlap levhaları belli bir enleme göre yapılırdı. Hangi levhayı takacaksın?', have.map((it) => it.title), (i) => {
+    if (!have.length) { ui.toast(_t("Usturlabın ortası boş. Ortaya bir enlem levhası takılmalı; levhalar sol duvarda."), 3.5); return; }
+    ui.choose(_t("Enlem levhası"), _t("Usturlap levhaları belli bir enleme göre yapılırdı. Hangi levhayı takacaksın?"), have.map((it) => it.title), (i) => {
       if (i < 0) return;
       if (have[i].id === 'plate_halep') {
         run.removeItem('plate_halep');
         this._insertPlate();
-        ui.toast('Halep levhası yerine oturdu. Şimdi halkaları hizala.', 3);
+        ui.toast(_t("Halep levhası yerine oturdu. Şimdi halkaları hizala."), 3);
         setTimeout(() => this._openRings(ui), 50);
-      } else ui.wrong('Bu levha başka bir şehrin enlemi için');
+      } else ui.wrong(_t("Bu levha başka bir şehrin enlemi için"));
     });
   }
 
@@ -204,7 +205,7 @@ export class Meryem extends Room {
       look: this.worldPt(ASTRO),
       onTap: (part, ndc) => this._tapRing(part, ndc, ui),
     });
-    ui.toast('Bir halkaya dokununca sekizde bir tur döner; yanındaki iç halka da onunla döner.', 4);
+    ui.toast(_t("Bir halkaya dokununca sekizde bir tur döner; yanındaki iç halka da onunla döner."), 4);
   }
 
   /** Dokunulan noktanın usturlap yüzündeki yarıçapı: hangi halka? (-1: hiçbiri) */
@@ -257,7 +258,7 @@ export class Meryem extends Room {
     if (animate) {
       sfx.play('found', 1.0);
       this.world.tween(this.sunMat, 'opacity', 1, 1.6);
-      if (ui) ui.info('Işık geçti', 'Üç delik hizalandı. Lambanın ışığı halkalardan geçip ön duvara düştü; duvarda küçük bir güneş beliriyor.');
+      if (ui) ui.info(_t("Işık geçti"), _t("Üç delik hizalandı. Lambanın ışığı halkalardan geçip ön duvara düştü; duvarda küçük bir güneş beliriyor."));
       this.setSolved();
     } else this.sunMat.opacity = 1;
     this.changed();
@@ -279,7 +280,7 @@ export class Meryem extends Room {
       t.setEnabled(false);
       if (!this.platesTaken.includes('plate_halep')) this.platesTaken.push('plate_halep');
       this._insertPlate();
-      ui.toast("El-İcliyye Halep'te çalıştı: Halep levhası takıldı.");
+      ui.toast(_t("El-İcliyye Halep'te çalıştı: Halep levhası takıldı."));
     } else if (this.step() === 'rings') {
       this._setRings([0, 0, 0]);
       if (ui.inFocus()) ui.unfocus();

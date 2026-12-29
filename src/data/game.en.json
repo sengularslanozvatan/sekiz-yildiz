@@ -1,0 +1,336 @@
+{
+  "_aciklama": "English version of game.json. Translations of the teacher-approved records: do not add new facts. For weakly sourced people ('hedge': true) every sentence about the person starts with 'According to sources'.",
+  "texts": {
+    "title": "Eight Stars",
+    "subtitle": "Women scholars of Islamic civilization",
+    "intro": "Midnight. You are alone in the courtyard of an old house of learning; the courtyard gate is locked. Eight doors open onto the courtyard. Each room carries the trace of a scholar, and behind each room's inner door a seal is hidden. Collect the eight seals and press each one onto its owner's name on the star around the fountain.",
+    "controls_touch": "Walk with your left thumb and look around with your right thumb. Tap an object to walk to it and examine it. Turn your phone sideways to see more.",
+    "controls_desktop": "Walk with W, A, S, D or the arrow keys; drag the mouse to look around; click on objects. The E key uses the nearest object.",
+    "rules": "• You have 25 minutes. When time runs out the game goes on; only your result drops.\n• Every room has record scrolls. A room's inner door will not open until all its records have been read.\n• A wrong attempt costs 10 seconds, a hint 30 seconds, seeing the solution 60 seconds.",
+    "overtime": "Time is up. The game goes on; the doors can still be opened.",
+    "court": "Courtyard",
+    "court_sub": "Walk to one of the eight doors.",
+    "star_wait": "The star around the fountain: eight names on eight points. You have no seal yet; take the seal behind a room's inner door, then come back here.",
+    "star_all_used": "All the seals you hold have been pressed (%d/8). Go back to the rooms for another seal.",
+    "door_bolts": "The inner door's bolts are tied to the records. Records read: %d/%d.",
+    "door_mechanism": "The inner door is locked. The mechanism that opens it is somewhere in this room.",
+    "seal_taken": "Seal taken. You can go back to the courtyard and choose another door.",
+    "wrong": "Not quite · −10 s",
+    "finished": "You have finished the game. You can let your teacher know.",
+    "rotate": "Turn your phone sideways to see more."
+  },
+  "slot_order": [
+    3,
+    0,
+    5,
+    1,
+    6,
+    2,
+    7,
+    4
+  ],
+  "rooms": [
+    {
+      "id": "rufeyde",
+      "name": "Rufayda al-Aslamiyya",
+      "short": "Rufayda",
+      "hedge": false,
+      "title": "Care Room",
+      "seal": "Oil lamp seal",
+      "brief": "An empty care bed, an unlit oil lamp. Prepare the bed for a wounded patient.",
+      "records": [
+        {
+          "title": "The first nurse",
+          "text": "Rufayda al-Aslamiyya is remembered as the first nurse of the early Islamic period."
+        },
+        {
+          "title": "The care tent",
+          "text": "Rufayda had a tent at the Masjid an-Nabawi. She treated the wounded in this tent."
+        },
+        {
+          "title": "The wounded of the Trench",
+          "text": "Rufayda treated Sa'd ibn Mu'adh, who was wounded in the Battle of the Trench (Khandaq)."
+        }
+      ],
+      "hints": {
+        "flint": [
+          "The lamp needs fire. Look at the jars on the wall shelf.",
+          "The flint is inside one of the jars on the shelf by the left wall."
+        ],
+        "lamp": [
+          "The lamp is behind the stretched cloth. Light it, then go to the front of the cloth.",
+          "When the lamp is lit, four marks appear on the cloth: the order of care."
+        ],
+        "supplies": [
+          "The bed needs four things: water, ointment, bandage and a blanket. Search the room.",
+          "The water bowl is on the low table, the ointment on the left shelf, the bandage in front of the pile of cloth on the floor, the blanket next to the rolled-up beds."
+        ],
+        "tag": [
+          "Whose name should hang on the hook at the head of the bed? Look in the records for the person wounded at the Trench.",
+          "The person wounded in the Battle of the Trench and treated by Rufayda: Sa'd ibn Mu'adh."
+        ],
+        "order": [
+          "The order of care appears on the cloth when the lamp is lit.",
+          "Order: water, ointment, bandage, blanket."
+        ]
+      },
+      "opened": "Rufayda al-Aslamiyya is remembered as the first nurse of the early Islamic period. She treated Sa'd ibn Mu'adh, who was wounded in the Battle of the Trench."
+    },
+    {
+      "id": "sifa",
+      "name": "Shifa bint Abdullah",
+      "short": "Shifa",
+      "hedge": false,
+      "title": "Writing Room",
+      "seal": "Pen seal",
+      "brief": "The writing board on the wall has five empty slots. The board is waiting for the name of the person this room's owner taught to write.",
+      "records": [
+        {
+          "title": "A rare skill",
+          "text": "Shifa was one of the few women in Mecca who could read and write."
+        },
+        {
+          "title": "Hafsa's teacher",
+          "text": "Shifa bint Abdullah taught Hafsa to write."
+        },
+        {
+          "title": "Ruqyah",
+          "text": "Shifa bint Abdullah also taught Hafsa ruqyah."
+        }
+      ],
+      "hints": {
+        "letters": [
+          "The letter blocks are scattered around the room: on the writing desk, in the basket, on the cushion, at the window, in the chest, in the wall niches and on the bench.",
+          "There are eight letters; the board needs five. Collect them all, then go to the board."
+        ],
+        "word": [
+          "Whom did Shifa teach to write? It is in the record 'Hafsa's teacher'.",
+          "Place the letters H, A, F, S, A on the board."
+        ]
+      },
+      "opened": "Shifa bint Abdullah, in an age when few could read and write, taught Hafsa writing and ruqyah."
+    },
+    {
+      "id": "zeyneb",
+      "name": "Zaynab of Banu Awd",
+      "short": "Zaynab",
+      "hedge": false,
+      "title": "Physician's Room",
+      "seal": "Eye seal",
+      "brief": "There are nine jars in the medicine cabinet; the key is in only one of them. Which one can be seen from where the patient lies.",
+      "records": [
+        {
+          "title": "A woman physician",
+          "text": "Zaynab was a woman physician from the Banu Awd tribe."
+        },
+        {
+          "title": "Eye diseases",
+          "text": "Zaynab treated eye diseases. Her name appears in Ibn Abi Usaybi'a's history of physicians."
+        },
+        {
+          "title": "Eye medicine",
+          "text": "It is told that a patient with an inflamed eye came to her. Zaynab applied medicine to the eye and said, \"Lie down so that the medicine spreads through your eye.\""
+        }
+      ],
+      "hints": {
+        "look": [
+          "In the record 'Eye medicine', what does the physician tell the patient? Do as she says.",
+          "Lie down on the couch and look at the ceiling: the hanging wires draw a sign."
+        ],
+        "jar": [
+          "Look for the sign drawn by the wires on the jars in the cabinet.",
+          "Open the jar whose pupil is a star and which has three lines above it."
+        ],
+        "door": [
+          "You have the key. Go to the inner door.",
+          "Tap the inner door; the key is used automatically."
+        ]
+      },
+      "opened": "Zaynab of Banu Awd was a woman physician who treated eye diseases."
+    },
+    {
+      "id": "mecritiyye",
+      "name": "Fatima al-Majritiyya",
+      "short": "Fatima",
+      "hedge": true,
+      "title": "Observation Room",
+      "seal": "Globe seal",
+      "brief": "An unfinished astrolabe body lies on the table. Find the parts and assemble the astrolabe in the right order.",
+      "records": [
+        {
+          "title": "Astrolabe maker",
+          "text": "According to sources, Fatima al-Majritiyya was an astrolabe maker."
+        },
+        {
+          "title": "The astronomer's daughter",
+          "text": "According to sources, Fatima was the daughter of the astronomer al-Majriti."
+        },
+        {
+          "title": "What is an astrolabe for?",
+          "text": "The astrolabe is an instrument used to determine the positions of the Sun and the planets."
+        }
+      ],
+      "hints": {
+        "parts": [
+          "The astrolabe's three parts are scattered around the room: in the chest, on the writing desk and at the foot of the celestial globe.",
+          "Collect all three parts: the latitude plate, the rete (star map) and the sighting rule."
+        ],
+        "assemble": [
+          "The drawing on the table shows the order in which the parts go onto the body.",
+          "Order: first the latitude plate, then the rete, last the sighting rule."
+        ]
+      },
+      "opened": "According to sources, Fatima al-Majritiyya was the daughter of the astronomer al-Majriti and made astrolabes."
+    },
+    {
+      "id": "meryem",
+      "name": "Maryam al-Ijliyya",
+      "short": "Maryam",
+      "hedge": false,
+      "title": "Astrolabe Workshop",
+      "seal": "Astrolabe seal",
+      "brief": "The middle of the giant astrolabe is empty. Astrolabe plates were made for a particular latitude: fit the plate of the city where the maker worked, then align the rings.",
+      "records": [
+        {
+          "title": "The master of Aleppo",
+          "text": "Maryam al-Ijliyya made astrolabes in Aleppo in the 10th century."
+        },
+        {
+          "title": "The emir's astrolabes",
+          "text": "Maryam al-Ijliyya made her astrolabes for Sayf al-Dawla, the emir of Aleppo."
+        },
+        {
+          "title": "Measuring the sky",
+          "text": "The astrolabe is used to determine the positions of the Sun and the planets in the sky."
+        }
+      ],
+      "hints": {
+        "plate": [
+          "In which city did al-Ijliyya work? Look at the records.",
+          "Fit the Aleppo plate into the astrolabe."
+        ],
+        "rings": [
+          "Bring the holes in the three rings to the top, in line with the mark; the lamp's light must pass through all of them.",
+          "Turning one ring also turns the one inside it. Set the outer ring first, then the middle one, and the inner one last."
+        ]
+      },
+      "opened": "Maryam al-Ijliyya made astrolabes in the 10th century for Sayf al-Dawla, the emir of Aleppo. The astrolabe is used to determine the positions of the Sun and the planets."
+    },
+    {
+      "id": "lubna",
+      "name": "Lubna of Cordoba",
+      "short": "Lubna",
+      "hedge": true,
+      "title": "Problem Room",
+      "seal": "Compass seal",
+      "brief": "The lock on the chest has two brass dials: one for geometry, one for algebra. The answers to two problems open the lock.",
+      "records": [
+        {
+          "title": "Cordoba",
+          "text": "According to sources, Lubna lived in Cordoba in the 10th century."
+        },
+        {
+          "title": "Geometry",
+          "text": "According to sources, Lubna worked on geometry problems."
+        },
+        {
+          "title": "Algebra",
+          "text": "According to sources, Lubna also worked on algebra problems."
+        }
+      ],
+      "hints": {
+        "sheets": [
+          "Two problem sheets are hidden in the room: one in the bookcase, one on the wall next to the writing board.",
+          "Find and read both sheets; one is a geometry problem, the other an algebra problem."
+        ],
+        "dials": [
+          "Geometry: the third side of a triangle whose legs are 3 and 4. Algebra: the number that makes 25 when you add 4 to three times it.",
+          "Set the geometry dial to 5 and the algebra dial to 7."
+        ],
+        "key": [
+          "The chest is open. Take the key inside.",
+          "Take the key and go to the inner door."
+        ]
+      },
+      "opened": "According to sources, Lubna of Cordoba worked on geometry and algebra problems in the 10th century."
+    },
+    {
+      "id": "sutayta",
+      "name": "Sutayta al-Mahamili",
+      "short": "Sutayta",
+      "hedge": true,
+      "title": "Reckoning Room",
+      "seal": "Scale seal",
+      "brief": "On one pan of the great scale stands a sealed share weight. Put money pouches that match that share on the other pan.",
+      "records": [
+        {
+          "title": "Baghdad",
+          "text": "According to sources, Sutayta al-Mahamili lived in Baghdad in the 10th century."
+        },
+        {
+          "title": "Arithmetic",
+          "text": "According to sources, Sutayta was an expert in arithmetic, that is, in calculation."
+        },
+        {
+          "title": "Inheritance",
+          "text": "According to sources, Sutayta was also an expert in inheritance calculation: she calculated how an inheritance should be divided into shares."
+        }
+      ],
+      "hints": {
+        "pouches": [
+          "Five money pouches are hidden in the room: in the chest, on the bookshelf, under the blue cushion, on the table and in the box.",
+          "Collect all the pouches, then go to the great scale."
+        ],
+        "scale": [
+          "The inheritance is 24 dinars. Which share is the weight on the pan? Match that share with pouches.",
+          "Half is 12 (7 + 5), a third is 8 (6 + 2), a sixth is 4."
+        ]
+      },
+      "opened": "According to sources, Sutayta al-Mahamili was an expert in arithmetic and inheritance calculation in Baghdad in the 10th century."
+    },
+    {
+      "id": "cerrah",
+      "name": "The women surgeons of Sabuncuoğlu",
+      "short": "Women surgeons",
+      "hedge": false,
+      "title": "Surgery Room",
+      "seal": "Book seal",
+      "brief": "Three drawings have come loose from the surgery book on the lectern. Find the leaves and put each one on the right page.",
+      "records": [
+        {
+          "title": "The surgery book",
+          "text": "Şerefeddin Sabuncuoğlu wrote a book on surgery."
+        },
+        {
+          "title": "Women surgeons",
+          "text": "Sabuncuoğlu's surgery book contains drawings of women surgeons performing procedures on women patients."
+        },
+        {
+          "title": "The drawings",
+          "text": "These drawings show childbirth and gynecological (related to women's diseases) procedures performed by women on women patients."
+        }
+      ],
+      "hints": {
+        "leaves": [
+          "Three drawn leaves are hidden in the room: under the bed cover, in the medicine cabinet and behind the screen.",
+          "Collect all three leaves, then go to the book on the lectern."
+        ],
+        "book": [
+          "The outline of an instrument is drawn on the edge of each page. Find the instrument in the woman surgeon's hand on the leaf.",
+          "The leaf with the hook goes on the first page, the one with the spoon-tipped tool on the second, the one with the forceps on the third."
+        ]
+      },
+      "opened": "Şerefeddin Sabuncuoğlu's surgery book contains drawings of women surgeons performing childbirth and gynecological procedures on women patients."
+    }
+  ],
+  "star": {
+    "title": "Eight-Pointed Star",
+    "brief": "Press each seal onto the name of that room's owner.",
+    "hints": {
+      "seals": [
+        "The symbols on the seals describe the rooms: oil lamp, pen, eye, globe, astrolabe, compass, scale, book.",
+        "Oil lamp Rufayda, pen Shifa, eye Zaynab, globe Fatima, astrolabe Maryam, compass Lubna, scale Sutayta, book the women surgeons of Sabuncuoğlu."
+      ]
+    }
+  }
+}

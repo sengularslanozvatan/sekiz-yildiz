@@ -10,7 +10,8 @@
     "overtime": "Süre doldu. Oyun sürüyor; kapılar hâlâ açılabilir.",
     "court": "Avlu",
     "court_sub": "Sekiz kapıdan birine yürü.",
-    "star_wait": "Şadırvanın çevresindeki yıldız: sekiz köşede sekiz ad. Mühürlerin: %d/8.",
+    "star_wait": "Şadırvanın çevresindeki yıldız: sekiz köşede sekiz ad. Henüz mührün yok; bir odanın iç kapısının ardındaki mührü al, sonra buraya gel.",
+    "star_all_used": "Elindeki mühürlerin hepsi basıldı (%d/8). Başka mühür için odalara dön.",
     "door_bolts": "İç kapının sürgüleri kayıtlara bağlı. Okunan kayıt: %d/%d.",
     "door_mechanism": "İç kapı kilitli. Kilidi açan düzenek bu odada bir yerde.",
     "seal_taken": "Mühür alındı. Avluya dönüp başka bir kapı seçebilirsin.",
@@ -26,7 +27,7 @@
       "short": "Rufeyde",
       "hedge": false,
       "title": "Bakım Odası",
-      "seal": "Çadır mührü",
+      "seal": "Kandil mührü",
       "brief": "Boş bir bakım yatağı, sönük bir kandil. Yatağı bir yaralı için hazırla.",
       "records": [
         { "title": "İlk hemşire", "text": "Rufeyde el-Eslemiyye, erken İslam döneminin ilk hemşiresi olarak anılır." },
@@ -56,7 +57,7 @@
         { "title": "Rukye", "text": "Şifâ bint Abdullah, Hz. Hafsa'ya rukye de öğretti." }
       ],
       "hints": {
-        "letters": ["Harf kalıpları odaya dağılmış: yazı masasında, sepette, minderin altında, pencerede, sandıkta ve rafta.", "Sekiz harf var; levha için beşi gerekli. Hepsini topla, sonra levhaya git."],
+        "letters": ["Harf kalıpları odaya dağılmış: yazı masasında, sepette, minderin üstünde, pencerede, sandıkta, duvar oyuklarında ve sedirde.", "Sekiz harf var; levha için beşi gerekli. Hepsini topla, sonra levhaya git."],
         "word": ["Şifâ kime yazı öğretti? 'Hafsa'nın öğretmeni' kaydında yazıyor.", "Levhaya H, A, F, S, A harflerini diz."]
       },
       "opened": "Şifâ bint Abdullah, okuma yazma bilenlerin az olduğu bir çağda Hz. Hafsa'ya yazı ve rukye öğretti."
@@ -95,7 +96,7 @@
         { "title": "Usturlap ne işe yarar?", "text": "Usturlap, Güneş'in ve gezegenlerin konumunu belirlemeye yarayan bir alettir." }
       ],
       "hints": {
-        "parts": ["Usturlabın üç parçası odaya dağılmış: sandıkta, yazı masasının yanında ve gök küresinin dibinde.", "Üç parçayı da topla: enlem levhası, örümcek (yıldız haritası) ve gözetleme cetveli."],
+        "parts": ["Usturlabın üç parçası odaya dağılmış: sandıkta, yazı masasının üstünde ve gök küresinin dibinde.", "Üç parçayı da topla: enlem levhası, örümcek (yıldız haritası) ve gözetleme cetveli."],
         "assemble": ["Masadaki çizim, parçaların gövdeye hangi sırayla konduğunu gösteriyor.", "Sıra: önce enlem levhası, sonra örümcek, en son gözetleme cetveli."]
       },
       "opened": "Kaynaklara göre Fâtıma el-Mecrîtiyye, astronom el-Mecrîtî'nin kızıydı ve usturlap yapardı."
@@ -133,7 +134,7 @@
         { "title": "Cebir", "text": "Kaynaklara göre Lübnâ cebir problemleri üzerinde de çalıştı." }
       ],
       "hints": {
-        "sheets": ["İki problem kâğıdı odada saklı: biri kitaplıkta, biri yazı tahtasının arkasında.", "İki kâğıdı da bul ve oku; biri geometri, biri cebir problemi."],
+        "sheets": ["İki problem kâğıdı odada saklı: biri kitaplıkta, biri yazı tahtasının yanındaki duvarda.", "İki kâğıdı da bul ve oku; biri geometri, biri cebir problemi."],
         "dials": ["Geometri: dik kenarları 3 ve 4 olan üçgenin üçüncü kenarı. Cebir: üç katına 4 eklenince 25 eden sayı.", "Geometri kadranını 5'e, cebir kadranını 7'ye getir."],
         "key": ["Sandık açıldı. İçindeki anahtarı al.", "Anahtarı al ve iç kapıya git."]
       },
@@ -153,7 +154,7 @@
         { "title": "Miras hesabı", "text": "Kaynaklara göre Sutayta miras hesabında da uzmandı: bir mirasın paylara nasıl bölüneceğini hesaplardı." }
       ],
       "hints": {
-        "pouches": ["Beş para kesesi odaya saklanmış: sandıkta, kitap rafında, minderde, masada ve kutuda.", "Keselerin hepsini topla, sonra büyük teraziye git."],
+        "pouches": ["Beş para kesesi odaya saklanmış: sandıkta, kitap rafında, mavi minderin altında, masada ve kutuda.", "Keselerin hepsini topla, sonra büyük teraziye git."],
         "scale": ["Miras 24 dinar. Kefedeki ağırlık hangi pay? O payı keselerle karşıla.", "Yarısı 12 (7 + 5), üçte biri 8 (6 + 2), altıda biri 4."]
       },
       "opened": "Kaynaklara göre Sutayta el-Mehâmilî, 10. yüzyılda Bağdat'ta aritmetik ve miras hesabı uzmanıydı."
@@ -183,8 +184,8 @@
     "brief": "Her mührü, o odanın sahibinin adının üstüne bas.",
     "hints": {
       "seals": [
-        "Mühürlerdeki simgeler odaları anlatıyor: çadır, kalem, göz, küre, usturlap, pergel, terazi, kitap.",
-        "Çadır Rufeyde, kalem Şifâ, göz Zeyneb, küre Fâtıma, usturlap Meryem, pergel Lübnâ, terazi Sutayta, kitap Sabuncuoğlu'nun kadın cerrahları."
+        "Mühürlerdeki simgeler odaları anlatıyor: kandil, kalem, göz, küre, usturlap, pergel, terazi, kitap.",
+        "Kandil Rufeyde, kalem Şifâ, göz Zeyneb, küre Fâtıma, usturlap Meryem, pergel Lübnâ, terazi Sutayta, kitap Sabuncuoğlu'nun kadın cerrahları."
       ]
     }
   }

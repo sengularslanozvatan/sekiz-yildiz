@@ -16,10 +16,18 @@ import { sfx } from '../core/sfx.js';
 import { assets } from '../core/assets.js';
 import { run, clock, HINT_COST, SOLVE_COST } from './run.js';
 import { el, button, iconButton, setIcon, modal, toast } from '../ui/dom.js';
+import { t as _t } from '../i18n.js';
 
 const LOOK_DEG_PER_PX = 0.22;
 const STICK_R = 60;
 const START = { p: new V2(0, 4.6), yaw: 0 };
+
+/** Bir metni okumak için gereken süre (saniye): dakikada yaklaşık 150 sözcük, en az 4, en çok 15 saniye.
+ *  Kayıt ilk kez açıldığında "Tamam" düğmesi bu süre dolunca açılır. */
+export function readingSeconds(text) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(15, Math.max(4, Math.round(2 + words / 2.5)));
+}
 
 export class Play {
   constructor(app, renderer, data, { resume = false, onExit, onFinish }) {
@@ -53,7 +61,7 @@ export class Play {
       this.state = 'walk';
       run.running = true;
       this._onArea(this.world.area);
-      this.toast('Kaldığın yerden sürüyorsun.');
+      this.toast(_t("Kaldığın yerden sürüyorsun."));
     } else {
       run.start();
       this.player.place(START.p, START.yaw);
@@ -71,12 +79,13 @@ export class Play {
     this.renderer.setPixelRatio(this._fps.scale);
     this._raf = requestAnimationFrame((t) => this._frame(t));
     this._autosave = setInterval(() => this.save(), 15000);
-    if (import.meta.env.DEV) { window.__play = this; window.__V2 = V2; }   // geliştirme ve otomatik deneme için
+    if (import.meta.env.DEV) { window.__play = this; window.__V2 = V2; window.__sfx = sfx; }   // geliştirme ve otomatik deneme için
   }
 
   dispose() {
     cancelAnimationFrame(this._raf);
     clearInterval(this._autosave);
+    sfx.setMusic('sadirvan', 0);
     window.removeEventListener('resize', this._onResize);
     document.removeEventListener('visibilitychange', this._onHide);
     window.removeEventListener('keydown', this._onKeyDown);
@@ -90,7 +99,7 @@ export class Play {
   _buildHud() {
     const r = this.root;
     const top = el('div', 'hud-top');
-    this.pauseBtn = iconButton('pause', 'Duraklat', () => this._pause());
+    this.pauseBtn = iconButton('pause', _t("Duraklat"), () => this._pause());
     const titles = el('div', 'hud-titles');
     this.titleEl = el('div', 'hud-title', this.world.text('court'));
     this.subEl = el('div', 'hud-sub', this.world.text('court_sub'));
@@ -98,10 +107,10 @@ export class Play {
     const left = el('div', 'hud-left');
     left.append(this.pauseBtn, titles);
     const right = el('div', 'hud-right');
-    this.sealEl = el('div', 'pill', 'Mühür 0/8');
+    this.sealEl = el('div', 'pill', _t("Mühür 0/8"));
     this.clockEl = el('div', 'pill clock', '25:00');
-    this.bookBtn = iconButton('book', 'Defter', () => this._notebook());
-    this.hintBtn = iconButton('hint', 'İpucu', () => this._askHint());
+    this.bookBtn = iconButton('book', _t("Defter"), () => this._notebook());
+    this.hintBtn = iconButton('hint', _t("İpucu"), () => this._askHint());
     right.append(this.sealEl, this.clockEl, this.bookBtn, this.hintBtn);
     top.append(left, right);
     r.appendChild(top);
@@ -121,7 +130,7 @@ export class Play {
   }
 
   _hud() {
-    this.sealEl.textContent = `Mühür ${run.seals.length}/8`;
+    this.sealEl.textContent = _t("Mühür {n}/8", { n: run.seals.length });
     this.inventory.replaceChildren(...run.items.filter((it) => !it.id.startsWith('seal_')).map((it) => el('div', 'item', it.title)));
   }
 
@@ -133,13 +142,24 @@ export class Play {
       if (!room.visited) {
         room.visited = true;
         const brief = room.data.brief;
-        this.toast((room.data.hedge ? 'Kaynaklara göre · ' : '') + room.data.name + ' · ' + brief, 5.5);
+        this.toast((room.data.hedge ? _t("Kaynaklara göre · ") : '') + room.data.name + ' · ' + brief, 5.5);
         this.save();
       }
     } else {
       this.titleEl.textContent = this.world.text('court');
-      this.subEl.textContent = run.seals.length >= 8 ? 'Mühürleri şadırvanın çevresindeki yıldıza bas.' : this.world.text('court_sub');
+      const unplaced = run.seals.filter((id) => !this.world.slots.some((sl) => sl.seal === id)).length;
+      this.subEl.textContent = unplaced ? _t("Mühürlerini şadırvanın çevresindeki yıldıza bas.") : this.world.text('court_sub');
     }
+  }
+
+  /** Şadırvan müziği: avluda şadırvana yaklaştıkça açılır (3,5 m içinde tam ses, 10 m ötede sessiz), odalarda susar. */
+  _music() {
+    let level = 0;
+    if (this.world.area === -1 && ['walk', 'focus', 'done'].includes(this.state)) {
+      const d = Math.hypot(this.player.pos.x, this.player.pos.y);
+      level = Math.max(0, Math.min(1, (10 - d) / (10 - 3.5)));
+    }
+    sfx.setMusic('sadirvan', level);
   }
 
   toast(text, seconds = 2.6) { toast(this.root, text, seconds); }
@@ -153,16 +173,16 @@ export class Play {
   }
 
   /** Kayıt kartı: parşömen görünümlü metin, "Kaynaklara göre" rozeti ve not. */
-  card(title, text, { note = '', hedge = false, onClose = null } = {}) {
+  card(title, text, { note = '', hedge = false, onClose = null, lockSeconds = 0 } = {}) {
     const v = el('div', 'card');
-    if (hedge) v.appendChild(el('div', 'chip', 'Kaynaklara göre'));
+    if (hedge) v.appendChild(el('div', 'chip', _t("Kaynaklara göre")));
     v.appendChild(el('div', 'paper', text));
     if (note) v.appendChild(el('p', 'note', note));
-    this._modal(title, v, [['Tamam', 'primary']], () => { if (onClose) onClose(); });
+    this._modal(title, v, [[_t("Tamam"), 'primary']], () => { if (onClose) onClose(); }, { lockSeconds });
   }
 
   info(title, text, onClose = null) {
-    this._modal(title, text, [['Tamam', 'primary']], () => { if (onClose) onClose(); });
+    this._modal(title, text, [[_t("Tamam"), 'primary']], () => { if (onClose) onClose(); });
   }
 
   /** Seçenekler arasından bir tanesi. onPick(index); vazgeçilirse -1. options: metin ya da {text, img}. */
@@ -179,14 +199,14 @@ export class Play {
       grid.appendChild(b);
     });
     let done = false;
-    m = this._modal(title, v, [['Vazgeç', 'ghost']], () => { if (!done) onPick(-1); });
+    m = this._modal(title, v, [[_t("Vazgeç"), 'ghost']], () => { if (!done) onPick(-1); });
   }
 
   /** Sırayla seçim: count seçenek seçilince onDone(indeksler). "Baştan" sıfırlar. */
   sequence(title, prompt, options, count, onDone) {
     const v = el('div');
     v.appendChild(el('p', '', prompt));
-    const picked = [], lbl = el('p', 'note', 'Sıra: —');
+    const picked = [], lbl = el('p', 'note', _t("Sıra: —"));
     v.appendChild(lbl);
     const grid = el('div', 'choices two');
     v.appendChild(grid);
@@ -195,12 +215,12 @@ export class Play {
       const b = button(o, 'btn answer', () => {
         picked.push(i);
         b.disabled = true;
-        lbl.textContent = 'Sıra: ' + picked.map((k) => options[k]).join(' → ');
+        lbl.textContent = _t("Sıra: ") + picked.map((k) => options[k]).join(' → ');
         if (picked.length >= count) { finished = true; m.close(-2); onDone([...picked]); }
       });
       grid.appendChild(b);
     });
-    m = this._modal(title, v, [['Baştan', 'secondary'], ['Vazgeç', 'ghost']], (i) => {
+    m = this._modal(title, v, [[_t("Baştan"), 'secondary'], [_t("Vazgeç"), 'ghost']], (i) => {
       if (!finished && i === 0) this.sequence(title, prompt, options, count, onDone);
     });
   }
@@ -209,14 +229,14 @@ export class Play {
     run.wrongAttempt();
     sfx.play('bad');
     if (navigator.vibrate) try { navigator.vibrate(40); } catch { /* yok say */ }
-    this.toast((text ? text + '  ·  ' : '') + '−10 sn');
+    this.toast((text ? text + '  ·  ' : '') + _t("−10 sn"));
   }
 
   /** Envantere ekler ve kısa bildirim gösterir. */
   give(id, title, icon, roomId) {
     run.addItem(id, title, icon, roomId);
     sfx.play('ok', 1.1);
-    this.toast(`${title} alındı.`);
+    this.toast(_t("{title} alındı.", { title: title }));
   }
 
   // ───────────── yakın çekim (bulmacalar) ─────────────
@@ -237,8 +257,8 @@ export class Play {
     this.player.focusOn(pos, q);
     this.root.classList.add('focusing');
     this.focusUi.replaceChildren();
-    const back = button('Geri', 'btn secondary focus-back', () => this.unfocus());
-    const hint = iconButton('hint', 'İpucu', () => this._askHint(), 'icon-btn focus-hint');
+    const back = button(_t("Geri"), 'btn secondary focus-back', () => this.unfocus());
+    const hint = iconButton('hint', _t("İpucu"), () => this._askHint(), 'icon-btn focus-hint');
     this.focusUi.append(back, hint);
     if (panel) { panel.classList.add('focus-panel'); this.focusUi.appendChild(panel); }
   }
@@ -406,7 +426,7 @@ export class Play {
       return;
     }
     const path = this.world.approach(t);
-    if (path.length < 2) { this.toast('Oraya buradan ulaşamıyorsun.'); return; }
+    if (path.length < 2) { this.toast(_t("Oraya buradan ulaşamıyorsun.")); return; }
     this.pending = t;
     this.player.walkTo(path, t.center());
   }
@@ -444,12 +464,14 @@ export class Play {
     const rec = room.data.records[i];
     const first = !room.recordRead(i);
     room.markRead(i);
-    if (first) sfx.play('found');
+    sfx.play('scroll');
+    if (first) setTimeout(() => sfx.play('found', 1.0), 900);
     this.card(rec.title, rec.text, {
       hedge: room.data.hedge,
+      lockSeconds: first ? readingSeconds(rec.text) : 0,
       onClose: () => {
         if (first && room.solved && room.recordsLeft() === 0) room.tryOpenInner();
-        else if (first && room.recordsLeft() > 0) this.toast(`Bu odada ${room.recordsLeft()} kayıt daha var.`);
+        else if (first && room.recordsLeft() > 0) this.toast(_t("Bu odada {v0} kayıt daha var.", { v0: room.recordsLeft() }));
       },
     });
     this.save();
@@ -470,16 +492,21 @@ export class Play {
 
   _slot(t) {
     const slot = this.world.slots[t.data.slot];
-    if (run.seals.length < 8) { this.toast(this.world.text('star_wait').replace('%d', run.seals.length), 3.5); return; }
+    // mühürler toplandıkça basılabilir; yalnızca elindeki ve henüz basılmamış mühürler seçilir
     const used = new Set(this.world.slots.map((s) => s.seal).filter(Boolean));
-    const opts = this.data.rooms.filter((r) => !used.has(r.id) || slot.seal === r.id);
+    const opts = this.data.rooms.filter((r) => run.seals.includes(r.id) && (!used.has(r.id) || slot.seal === r.id));
+    if (!opts.length) {
+      const key = run.seals.length ? 'star_all_used' : 'star_wait';
+      this.toast(this.world.text(key).replace('%d', run.seals.length), 3.5);
+      return;
+    }
     const options = opts.map((r) => ({ text: r.seal, img: assets.url(`ui/seal_${r.id}.png`) }));
-    if (slot.seal) options.push({ text: 'Mührü geri al' });
-    this.choose(slot.thing.title, 'Bu ada hangi mührü basacaksın?', options, (i) => {
+    if (slot.seal) options.push({ text: _t("Mührü geri al") });
+    this.choose(slot.thing.title, _t("Bu ada hangi mührü basacaksın?"), options, (i) => {
       if (i < 0) return;
       if (i >= opts.length) { this._setSlot(slot, null); return; }
       this._setSlot(slot, opts[i].id);
-      sfx.play('clunk', 1.2);
+      sfx.play('stone');
       this._checkStar();
     });
   }
@@ -490,17 +517,23 @@ export class Play {
     if (id) {
       slot.sealNode = this.world.makeSeal(id);
       slot.sealNode.position.set(0, 0.045, 0);
+      slot.sealNode.rotation.y = Math.PI;   // simgenin üstü yıldızın ortasına baksın: dışarıdan gelen oyuncu düz görür (ad levhasıyla aynı yön)
       slot.node.add(slot.sealNode);
     }
   }
 
   _checkStar() {
     const placed = this.world.slots.filter((s) => s.seal);
-    if (placed.length < 8) { this.toast(`Mühür basıldı (${placed.length}/8).`); return; }
+    this.save();
+    if (placed.length < 8) {
+      const more = run.seals.length < 8 ? _t(" Öbür mühürler için odalara dön.") : '';
+      this.toast(_t("Mühür basıldı ({n}/8).{more}", { n: placed.length, more: more }), 3);
+      return;
+    }
     const wrongSlots = this.world.slots.filter((s) => s.seal !== s.owner);
     if (!wrongSlots.length) { this._finish(); return; }
     for (const s of wrongSlots) this._setSlot(s, null);
-    this.wrong(`${8 - wrongSlots.length}/8 doğru; yanlış mühürler geri döndü`);
+    this.wrong(_t("{n}/8 doğru; yanlış mühürler geri döndü", { n: 8 - wrongSlots.length }));
   }
 
   _solveStar() {
@@ -513,7 +546,7 @@ export class Play {
     run.running = false;
     sfx.play('unlock');
     const result = run.finish();
-    this.toast('Sekiz mühür yerine oturdu. Yıldız yanıyor…', 3);
+    this.toast(_t("Sekiz mühür yerine oturdu. Yıldız yanıyor…"), 3);
     // yıldız yanar, gökte sekiz yıldız parlar, ekran ağarır
     const w = this.world;
     w.tween(w.starMat.emissive, 'r', 0.9, 1.5);
@@ -533,13 +566,13 @@ export class Play {
       const room = this.world.rooms[this.world.area];
       const st = room.step();
       let hints = (room.data.hints || {})[st] || [];
-      if (st === 'records') hints = [`İç kapının sürgüleri kayıtlara bağlı. Bu odada okumadığın ${room.recordsLeft()} kayıt var.`, 'Okunmamış kayıt tomarları parlıyor.'];
-      else if (st === 'seal') hints = ['İç kapı açık. Mührü kapının ardındaki nişten al.', 'Mühür, nişteki taş kaidenin üstünde.'];
-      else if (st === 'done') hints = ['Bu odanın mührü sende. Avluya dönüp başka bir kapı seç.'];
+      if (st === 'records') hints = [_t("İç kapının sürgüleri kayıtlara bağlı. Bu odada okumadığın {v0} kayıt var.", { v0: room.recordsLeft() }), _t("Okunmamış kayıt tomarları parlıyor.")];
+      else if (st === 'seal') hints = [_t("İç kapı açık. Mührü kapının ardındaki nişten al."), _t("Mühür, nişteki taş kaidenin üstünde.")];
+      else if (st === 'done') hints = [_t("Bu odanın mührü sende. Avluya dönüp başka bir kapı seç.")];
       return { key: room.rid + ':' + st, hints, room };
     }
     if (run.seals.length >= 8) return { key: 'star', hints: this.data.star.hints.seals, room: null };
-    return { key: 'court', hints: ['Avluya sekiz kapı açılıyor. Mührünü almadığın bir odaya gir.', 'Kapı levhalarında ✓ olmayan odalara bak.'], room: null };
+    return { key: 'court', hints: [_t("Avluya sekiz kapı açılıyor. Mührünü almadığın bir odaya gir."), _t("Kapı levhalarında ✓ olmayan odalara bak.")], room: null };
   }
 
   _askHint() {
@@ -548,21 +581,21 @@ export class Play {
     const level = this.hintLevel[key] || 0;
     const solvable = key === 'star' || (room && !['records', 'seal', 'done', ''].includes(room.step()));
     if (level < hints.length) {
-      this._modal('İpucu', `İpucu ${level + 1}/${hints.length} · süreden ${HINT_COST} saniye düşer.`, [['İpucunu göster', 'primary'], ['Vazgeç', 'ghost']], (i) => {
+      this._modal(_t("İpucu"), _t("İpucu {v0}/{n} · süreden {HINT_COST} saniye düşer.", { v0: level + 1, n: hints.length, HINT_COST: HINT_COST }), [[_t("İpucunu göster"), 'primary'], [_t("Vazgeç"), 'ghost']], (i) => {
         if (i !== 0) return;
         run.useHint();
         this.hintLevel[key] = level + 1;
         if (level + 1 >= 2 && room) for (const t of room.stepThings()) t.glint(true);
-        this.info('İpucu', hints[level]);
+        this.info(_t("İpucu"), hints[level]);
       });
     } else if (solvable) {
-      this._modal('Çözümü göster', `Bu adımın çözümü gösterilsin mi? Süreden ${SOLVE_COST} saniye düşer.`, [['Çözümü göster', 'primary'], ['Vazgeç', 'ghost']], (i) => {
+      this._modal(_t("Çözümü göster"), _t("Bu adımın çözümü gösterilsin mi? Süreden {SOLVE_COST} saniye düşer.", { SOLVE_COST: SOLVE_COST }), [[_t("Çözümü göster"), 'primary'], [_t("Vazgeç"), 'ghost']], (i) => {
         if (i !== 0) return;
         run.useHint(SOLVE_COST);
         delete this.hintLevel[key];
         if (key === 'star') this._solveStar(); else room.solveStep(this);
       });
-    } else if (hints.length) this.info('İpucu', hints[hints.length - 1]);
+    } else if (hints.length) this.info(_t("İpucu"), hints[hints.length - 1]);
   }
 
   _notebook() {
@@ -574,22 +607,22 @@ export class Play {
       any = true;
       const head = el('div', 'nb-head');
       head.appendChild(el('h3', '', `${room.data.title} · ${room.data.name}`));
-      if (room.data.hedge) head.appendChild(el('span', 'chip', 'Kaynaklara göre'));
-      if (room.sealTaken) head.appendChild(el('span', 'chip teal', 'Mühür alındı'));
+      if (room.data.hedge) head.appendChild(el('span', 'chip', _t("Kaynaklara göre")));
+      if (room.sealTaken) head.appendChild(el('span', 'chip teal', _t("Mühür alındı")));
       list.appendChild(head);
       room.data.records.forEach((rec, i) => { if (room.recordRead(i)) list.appendChild(el('p', '', `• ${rec.title}: ${rec.text}`)); });
       const left = room.data.records.length - room.read.length;
-      if (left > 0) list.appendChild(el('p', 'dim', `Okunmamış kayıt: ${left}`));
+      if (left > 0) list.appendChild(el('p', 'dim', _t("Okunmamış kayıt: {left}", { left: left })));
     }
-    if (!any) list.appendChild(el('p', 'dim', 'Henüz bir odaya girmedin. Okuduğun kayıtlar burada toplanır.'));
-    this._modal('Defter', list, [['Kapat', 'primary']], null, { wide: true });
+    if (!any) list.appendChild(el('p', 'dim', _t("Henüz bir odaya girmedin. Okuduğun kayıtlar burada toplanır.")));
+    this._modal(_t("Defter"), list, [[_t("Kapat"), 'primary']], null, { wide: true });
   }
 
   _pause() {
     if (this.modalOpen || this.state === 'done') return;
     const was = run.running;
     run.running = false;
-    this._modal('Duraklatıldı', 'Süre durdu. Ana menüye dönersen oyunun kaydedilir; sonra kaldığın yerden sürdürebilirsin.', [['Devam et', 'primary'], ['Ana menü', 'ghost']], (i) => {
+    this._modal(_t("Duraklatıldı"), _t("Süre durdu. Ana menüye dönersen oyunun kaydedilir; sonra kaldığın yerden sürdürebilirsin."), [[_t("Devam et"), 'primary'], [_t("Ana menü"), 'ghost']], (i) => {
       if (i === 1) { this.save(); this.onExit(); } else run.running = was || this.state === 'walk' || this.state === 'focus';
     }, { cancel: 0 });
   }
@@ -600,7 +633,7 @@ export class Play {
     const touch = window.matchMedia('(pointer: coarse)').matches;
     v.appendChild(el('p', 'gold', this.world.text(touch ? 'controls_touch' : 'controls_desktop')));
     for (const ln of this.world.text('rules').split('\n')) v.appendChild(el('p', 'dim', ln));
-    this._modal(this.world.text('title'), v, [['Başla', 'primary']], () => {
+    this._modal(this.world.text('title'), v, [[_t("Başla"), 'primary']], () => {
       this.state = 'walk';
       run.running = true;
       this.save();
@@ -614,6 +647,7 @@ export class Play {
       rooms: this.world.rooms.map((r) => r.state()),
       doors: this.world.doors.map((d) => d.open),
       player: [this.player.pos.x, this.player.pos.y, this.player.yaw],
+      slots: this.world.slots.map((sl) => sl.seal),
     };
   }
 
@@ -629,6 +663,10 @@ export class Play {
       if (!room) return;
       room.restore(rs);
       if (room.sealTaken) this.world.markRoomDone(i);
+    });
+    (s.slots || []).forEach((id, i) => {
+      const sl = this.world.slots[i];
+      if (sl && id && run.seals.includes(id)) this._setSlot(sl, id);
     });
     const p = s.player || [START.p.x, START.p.y, START.yaw];
     this.player.place(new V2(p[0], p[1]), p[2]);
@@ -655,6 +693,7 @@ export class Play {
     this._keyMove(dt);
     run.tick(dt);
     this.world.update(dt);
+    this._music();
     this.renderer.render(this.world.scene, this.world.camera);
     // saat ve süre bildirimi
     const left = run.timeLeft;

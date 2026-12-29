@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { assets } from './assets.js';
+import { rtl } from '../i18n.js';
 
 const mats = new Map();
 
@@ -193,7 +194,7 @@ const labelCache = new Map();
  */
 export function label(text, width, opts = {}) {
   const { size = 64, color = '#2a1c10', outline = null, font = 'display', weight = 700, bg = null, pad = 12, align = 'center', maxLines = 3, lineH = 0.11 } = opts;
-  const family = font === 'display' ? '"El Messiri", serif' : 'Nunito, sans-serif';
+  const family = font === 'display' || rtl() ? '"El Messiri", serif' : 'Nunito, sans-serif';   // Nunito'da Arapça harf yok
   const key = JSON.stringify([text, width, opts]);
   let tex = labelCache.get(key);
   const pxPerM = size / lineH;   // lineH: bir satırın metre cinsinden yüksekliği
@@ -202,25 +203,32 @@ export function label(text, width, opts = {}) {
   if (!tex) {
     const c = document.createElement('canvas');
     const g = c.getContext('2d');
-    g.font = `${weight} ${size}px ${family}`;
-    // sözcük sözcük satırlara böl
-    const words = String(text).split(/\s+/);
-    let cur = '';
-    for (const w of words) {
-      const t = cur ? cur + ' ' + w : w;
-      if (g.measureText(t).width > cw - pad * 2 && cur) { lines.push(cur); cur = w; } else cur = t;
+    // sözcük sözcük satırlara böl; yazı sığmazsa (satır sayısı aşılır ya da bir sözcük taşarsa) harfleri küçült
+    const words = String(text).split(/[ \t\r\n]+/); // bölünmez boşluk (\u00a0) iki kelimeyi aynı satırda tutar
+    let fs = size;
+    for (;;) {
+      g.font = `${weight} ${fs}px ${family}`;
+      lines = [];
+      let cur = '';
+      for (const w of words) {
+        const t = cur ? cur + ' ' + w : w;
+        if (g.measureText(t).width > cw - pad * 2 && cur) { lines.push(cur); cur = w; } else cur = t;
+      }
+      if (cur) lines.push(cur);
+      const fits = lines.length <= maxLines && lines.every((ln) => g.measureText(ln).width <= cw - pad * 2);
+      if (fits || fs <= size * 0.5) break;
+      fs = Math.max(Math.round(size * 0.5), Math.floor(fs * 0.92));
     }
-    if (cur) lines.push(cur);
     lines = lines.slice(0, maxLines);
-    ch = Math.round(lines.length * size * 1.2 + pad * 2);
+    ch = Math.round(lines.length * fs * 1.2 + pad * 2);
     c.width = cw; c.height = ch;
-    g.font = `${weight} ${size}px ${family}`;
+    g.font = `${weight} ${fs}px ${family}`;
     g.textBaseline = 'middle';
     g.textAlign = align;
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, cw, ch); }
     lines.forEach((ln, i) => {
-      const x = align === 'center' ? cw / 2 : pad, y = pad + size * 0.6 + i * size * 1.2;
-      if (outline) { g.lineWidth = size * 0.16; g.strokeStyle = outline; g.lineJoin = 'round'; g.strokeText(ln, x, y); }
+      const x = align === 'center' ? cw / 2 : pad, y = pad + fs * 0.6 + i * fs * 1.2;
+      if (outline) { g.lineWidth = fs * 0.16; g.strokeStyle = outline; g.lineJoin = 'round'; g.strokeText(ln, x, y); }
       g.fillStyle = color;
       g.fillText(ln, x, y);
     });
